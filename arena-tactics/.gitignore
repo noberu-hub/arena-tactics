@@ -1,0 +1,16 @@
+dist/
+node_modules/
+.wrangler/
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.pem
+*.key
+local-data/
+assets/**
+!assets/README.md
+.DS_Store

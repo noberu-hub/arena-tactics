@@ -2,8 +2,8 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const html=fs.readFileSync('worker/page.html','utf8');
 class Element{
  constructor(id=''){this.id=id;this.width=900;this.height=740;this.parentElement={classList:{toggle(){}},style:{setProperty(){}}};this.textContent='';this.value='';this.style={};this.dataset={};this.options=[];this.children=[];this.listeners={};this.classList={toggle(){},add(){},remove(){}};this.disabled=false;}
- setAttribute(){} append(o){this.children.push(o)} replaceChildren(...children){this.options=children;this.children=children} addEventListener(e,fn){const before=this.listeners[e];this.listeners[e]=before?(...a)=>{before(...a);fn(...a)}:fn}
- click(){this.onclick?.()} focus(){document.activeElement=this} setPointerCapture(){} getBoundingClientRect(){return{left:0,top:0,width:this.width,height:this.height}}
+ setAttribute(){} append(...o){this.children.push(...o)} replaceChildren(...children){this.options=children;this.children=children} addEventListener(e,fn){const before=this.listeners[e];this.listeners[e]=before?(...a)=>{before(...a);fn(...a)}:fn}
+ showModal(){this.open=true} close(){this.open=false;this.listeners.close?.()} click(){this.onclick?.()} focus(){document.activeElement=this} setPointerCapture(){} getBoundingClientRect(){return{left:0,top:0,width:this.width,height:this.height}}
  getContext(){return ctx} toBlob(cb){cb({})}
 }
 const frames=[],imageDraws=[];let mat=[1,0,0,1,0,0],stack=[];
@@ -78,3 +78,26 @@ for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','orm
  assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));
 }
 console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, corrected For the People, map vector labels, original desert two-pallet tiles.');
+
+// Named saves: preserve the legacy slot, independently snapshot complete boards,
+// reject duplicate names, restore/undo, overwrite, rename and delete safely.
+evaluate("scene.map='blank';scene.objects=[{id:'legacy',type:'gen',x:120,y:140,progress:5}];scene.lines=[];localStorage.setItem(legacyPlanKey,JSON.stringify(snapshot()))");
+get('save').click();assert(get('planDialog').open);assert.equal(evaluate('getSavedPlans().length'),1);
+assert.equal(evaluate('getSavedPlans()[0].name'),'以前の保存作戦');
+assert(store['nobel-tactics-v1']);
+evaluate("scene.objects[0].progress=25;scene.survivorStates.s1.health='injured'");
+get('planName').value='初動作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),2);
+const aID=evaluate("getSavedPlans().find(p=>p.name==='初動作戦').id");
+evaluate("scene.objects[0].progress=80;scene.survivorStates.s1.health='down'");
+get('planName').value='初動作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),2);
+get('planName').value='終盤作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),3);
+evaluate("activePlanId="+JSON.stringify(aID));get('planLoad').click();
+assert(!get('planDialog').open);assert.equal(evaluate('scene.objects[0].progress'),25);assert.equal(evaluate('scene.survivorStates.s1.health'),'injured');
+get('undo').click();assert.equal(evaluate('scene.objects[0].progress'),80);
+get('load').click();evaluate("activePlanId="+JSON.stringify(aID));get('planOverwrite').click();
+assert.equal(evaluate("getSavedPlans().find(p=>p.id===activePlanId).state.objects[0].progress"),80);
+get('planName').value='新しい名前';get('planRename').click();assert.equal(evaluate("getSavedPlans().find(p=>p.id===activePlanId).name"),'新しい名前');
+get('planDelete').click();assert.equal(evaluate('getSavedPlans().length'),2);
+evaluate("activePlanId='legacy-v1'");get('planDelete').click();assert.equal(evaluate('getSavedPlans().length'),1);assert(!evaluate("getSavedPlans().some(p=>p.id==='legacy-v1')"));
+get('planClose').click();get('load').click();assert.equal(evaluate('getSavedPlans().length'),1);
+console.log('PASS: named plan save/load, legacy migration, independent snapshots, duplicate prevention, undo, overwrite, rename, delete, reopen.');
