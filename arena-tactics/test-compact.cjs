@@ -1,0 +1,80 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('worker/page.html','utf8');
+class Element{
+ constructor(id=''){this.id=id;this.width=900;this.height=740;this.parentElement={classList:{toggle(){}},style:{setProperty(){}}};this.textContent='';this.value='';this.style={};this.dataset={};this.options=[];this.children=[];this.listeners={};this.classList={toggle(){},add(){},remove(){}};this.disabled=false;}
+ setAttribute(){} append(o){this.children.push(o)} replaceChildren(...children){this.options=children;this.children=children} addEventListener(e,fn){const before=this.listeners[e];this.listeners[e]=before?(...a)=>{before(...a);fn(...a)}:fn}
+ click(){this.onclick?.()} focus(){document.activeElement=this} setPointerCapture(){} getBoundingClientRect(){return{left:0,top:0,width:this.width,height:this.height}}
+ getContext(){return ctx} toBlob(cb){cb({})}
+}
+const frames=[],imageDraws=[];let mat=[1,0,0,1,0,0],stack=[];
+const ctx=new Proxy({
+  measureText:t=>({width:t.length*8}),drawImage:(...args)=>imageDraws.push(args),
+  save:()=>stack.push([...mat]),restore:()=>{mat=stack.pop()},
+  translate:(x,y)=>{const [a,b,c,d,e,f]=mat;mat=[a,b,c,d,e+a*x+c*y,f+b*x+d*y]},
+  rotate:r=>{const [a,b,c,d,e,f]=mat,k=Math.cos(r),l=Math.sin(r);mat=[a*k+c*l,b*k+d*l,c*k-a*l,d*k-b*l,e,f]},
+  fillText:(text,x,y)=>{const [a,b,c,d,e,f]=mat;frames.push({text,x:a*x+c*y+e,y:b*x+d*y+f,angle:Math.atan2(b,a)})}
+},{get(o,k){return k in o?o[k]:()=>{}}});
+const elements={};for(const m of html.matchAll(/id="([^"]+)"/g))elements[m[1]]=new Element(m[1]);
+const progresses=[0,25,50,75,99,100].map(value=>Object.assign(new Element(),{dataset:{progress:String(value)}}));
+const tools=['select','pen','arrow','erase'].map(tool=>Object.assign(new Element(),{dataset:{tool}}));
+const document={activeElement:null,querySelectorAll:q=>q==='[data-progress]'?progresses:q==='[data-tool]'?tools:[],getElementById:id=>elements[id],createElement:()=>new Element()};
+const store={};const context=vm.createContext({document,window:{addEventListener(){}},localStorage:{setItem:(k,v)=>store[k]=v,getItem:k=>store[k]},Option:class{constructor(text,value){this.text=text;this.value=value}},Image:class{constructor(){this.complete=true;this.naturalWidth=1000}set src(s){this.data=s}},Math,Date,JSON,Number,performance,console,URL:{createObjectURL:()=>'',revokeObjectURL(){}},setTimeout:f=>f(),confirm:()=>true});
+vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);
+const evaluate=s=>vm.runInContext(s,context),get=id=>elements[id];
+
+const board=get('board'),ev=(x,y)=>({button:0,clientX:x,clientY:y,pointerId:1,shiftKey:false,preventDefault(){}});
+get('map').value='blank';get('map').onchange();board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
+const minis=get('survivorLayer').children;assert.equal(minis.length,4);assert(minis.every(x=>x.hidden));
+get('players').children[0].click();board.listeners.pointerdown(ev(170,180));board.listeners.pointerup(ev(170,180));
+assert(!minis[0].hidden);assert(minis[1].hidden);
+const m=minis[0],health=m.children[0],menu=m.children[1],g=m.children[2],hook=g.children[0],meter=g.children[1];
+assert.equal(health.textContent,'▽');assert(menu.hidden);health.onclick();assert(!menu.hidden);menu.children[1].onclick();assert(menu.hidden);
+assert.equal(evaluate('scene.survivorStates.s1.health'),'injured');
+assert(g.hidden);m.children[3].onclick();assert(!g.hidden);m.children[3].onclick();assert(g.hidden);m.children[3].onclick();assert(!g.hidden);assert.equal(hook.children.length,3);hook.onchange({target:{value:'1'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),0);assert.equal(Number(meter.value),0);meter.oninput({target:{value:43}});meter.onchange();
+assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);hook.onchange({target:{value:'2'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),0);assert.equal(Number(meter.value),0);hook.onchange({target:{value:'1'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),0);meter.oninput({target:{value:43}});meter.onchange();
+assert(!g.hidden);m.children[3].onclick();assert(g.hidden);m.children[3].onclick();assert(!g.hidden);assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);assert.equal(g.className,'survivor-mini-gauge');assert(g.style.top.endsWith('px'));
+const old=m.style.left;board.listeners.pointerdown(ev(170,180));board.listeners.pointermove(ev(250,200));board.listeners.pointerup(ev(250,200));assert.notEqual(m.style.left,old);
+frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert(get('players').children[0].innerHTML.includes('サバイバー1'));
+frames.length=0;evaluate('draw(false)');assert(frames.some(f=>f.text==='吊1  43%'));
+assert(evaluate('sampleTween({from:{x:0,y:0},to:{x:100,y:50},start:0,end:100},50).x')===50);
+assert(evaluate('(()=>{const o=scene.objects.find(o=>o.type==="s1");remoteDisplay.set(o.id,{x:470,y:300});const v=visualObject(o);remoteDisplay.clear();return v.x===470&&o.x!==470})()'));
+assert(!html.includes('presenceTrail'));assert(!html.includes('t.trailTick'));
+console.log('PASS: only miniature arrow, explicit menu, hook 0–2, gauge slider, moves with marker, no on-map name, export, interpolated visual position without mutating board.');
+
+// Generator ring: clockwise from 0 to 100; reverse across top clamps, not wraps.
+// The marker stays at the same coordinates while its repair progress changes.
+evaluate("scene.objects=[{id:'dial-test',type:'gen',x:450,y:350,progress:0}];mode('select');draw()");
+board.listeners.pointerdown(ev(450,330));
+board.listeners.pointermove(ev(470,350));
+assert.equal(evaluate("genList()[0].progress"),25);
+board.listeners.pointermove(ev(450,370));
+assert.equal(evaluate("genList()[0].progress"),50);
+board.listeners.pointermove(ev(430,350));
+assert.equal(evaluate("genList()[0].progress"),75);
+board.listeners.pointermove(ev(450,330));
+assert.equal(evaluate("genList()[0].progress"),100);
+board.listeners.pointermove(ev(454,330));
+assert.equal(evaluate("genList()[0].progress"),100);
+board.listeners.pointerup(ev(454,330));
+assert.equal(evaluate("genList()[0].x"),450);
+assert.equal(evaluate("genList()[0].y"),350);
+assert.equal(get('genPercent').textContent,'100%');
+get('undo').click();assert.equal(evaluate("genList()[0].progress"),0);
+board.listeners.pointerdown(ev(450,350));
+board.listeners.pointermove(ev(480,380));
+board.listeners.pointerup(ev(480,380));
+assert.equal(evaluate("genList()[0].x"),480);
+assert.equal(evaluate("genList()[0].progress"),0);
+assert.equal(evaluate("perkCatalog.find(p=>p[0]==='For the People')[1]"),'人々のために');
+assert(evaluate("perkCatalog.find(p=>p[0]==='For the People')[2].includes('80／70／60')"));
+assert.equal(evaluate("cleanMapGeometry.desert.tiles.filter(t=>t[6]==='板2枚').length"),2);
+// Every supplied rectangular terrain region is now drawn with upright native text;
+// the board coordinate size and default generator positions remain unchanged.
+for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','ormond','desert','saloon180']){
+ frames.length=0;get('map').value=key;get('map').onchange();
+ assert.equal(evaluate("genList().length"),7);
+ assert(frames.some(f=>f.text.includes('｜板 ')),key+': text');
+ assert(frames.some(f=>f.text.includes('板0〜1枚')||f.text.includes('板1枚')),key+': tile');
+ assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));
+}
+console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, corrected For the People, map vector labels, original desert two-pallet tiles.');

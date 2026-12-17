@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {DatabaseSync} from 'node:sqlite';
+import worker from './dist/server/index.js';
+const {boardDelta,applyBoardDelta}=vm.runInNewContext(fs.readFileSync('worker/sync-shared.js','utf8')+'\n({boardDelta,applyBoardDelta})');
+const db=new DatabaseSync(':memory:');for(const file of fs.readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+file,'utf8'));
+const env={DB:{prepare(sql){const stmt=db.prepare(sql);return {bind(...args){return {async first(){return stmt.get(...args)||null},async all(){return {results:stmt.all(...args)}},async run(){const result=stmt.run(...args);return {meta:{changes:Number(result.changes)}}}}}}}}};
+const initial={map:'coal',background:null,coalOrientation:'cw90',objects:[{id:'s1',type:'s1',x:100,y:100},{id:'s2',type:'s2',x:200,y:100},{id:'g1',type:'gen',x:300,y:100,progress:0}],lines:[],perkKiller:'',perkBuilds:{},killerLoadouts:{},survivorStates:{s1:{health:'healthy',hooks:0,hookRemaining:0},s2:{health:'healthy',hooks:0,hookRemaining:0},s3:{health:'healthy',hooks:0,hookRemaining:0},s4:{health:'healthy',hooks:0,hookRemaining:0}}};
+async function request(path,method='GET',code='',payload){
+ const r=await worker.fetch(new Request('https://arena.test'+path,{method,headers:{'content-type':'application/json',...(code?{authorization:'Bearer '+code}:{})},...(payload?{body:JSON.stringify(payload)}:{})}),env);
+ return {status:r.status,data:await r.json()};
+}
+let r=await request('/api/rooms','POST','',{state:initial});assert.equal(r.status,201,JSON.stringify(r));const code=r.data.code;assert.match(code,/^[a-f0-9]{32}$/);
+const stored=db.prepare('SELECT id FROM arena_rooms').get();assert.notEqual(stored.id,code);
+r=await request('/api/room','GET',code);assert.deepEqual(r.data.state,initial);
+const A=structuredClone(initial),B=structuredClone(initial);
+A.objects[0].x=150;B.objects[1].y=275;B.objects[2].progress=50;B.survivorStates.s2.health='injured';
+r=await request('/api/room','POST',code,{patch:boardDelta(initial,A)});assert.equal(r.status,200);assert.equal(r.data.revision,1);
+r=await request('/api/room','POST',code,{patch:boardDelta(initial,B)});assert.equal(r.status,200);assert.equal(r.data.revision,2);
+assert.equal(r.data.state.objects[0].x,150);assert.equal(r.data.state.objects[1].y,275);assert.equal(r.data.state.objects[2].progress,50);assert.equal(r.data.state.survivorStates.s2.health,'injured');
+const combined=r.data.state;
+r=await request('/api/room?revision=2','GET',code);assert.deepEqual(r.data,{revision:2});
+const C=structuredClone(combined);C.map='blank';C.objects=[];C.lines=[];
+r=await request('/api/room','POST',code,{patch:boardDelta(combined,C)});assert.equal(r.data.state.map,'blank');
+r=await request('/api/room','POST',code,{patch:boardDelta(initial,A)});assert(r.data.mapConflict);assert.equal(r.data.state.map,'blank');
+r=await request('/api/room','GET','0'.repeat(32));assert.equal(r.status,404);
+r=await request('/api/room','GET','');assert.equal(r.status,401);
+const page=await worker.fetch(new Request('https://arena.test/'),env);assert.equal(page.status,200);assert((await page.text()).includes('Arena TACTICS'));
+console.log('PASS: real SQLite-backed test: private invite code, create/join, two separate clients merge moves, repair progress, state, revision, map conflict, unauthorized room isolation, page serve.');
+
+const clientA='a'.repeat(32), clientB='b'.repeat(32);
+const pa='/api/presence?client='+clientA,pb='/api/presence?client='+clientB;
+const sample={board:'blank||811c9dc5',cursor:{x:321,y:654},drag:{id:'s1',x:321,y:654,moving:true},seq:1};
+r=await request(pa,'POST',code,sample);assert.equal(r.status,200,JSON.stringify(r));assert.deepEqual(r.data.peers,[]);
+r=await request(pb,'GET',code);assert.equal(r.status,200);assert.equal(r.data.peers[0].id,clientA);assert.deepEqual(r.data.peers[0].cursor,sample.cursor);assert(r.data.peers[0].drag.moving);
+r=await request(pa,'POST',code,{...sample,seq:2,drag:{...sample.drag,x:400,moving:false}});assert.equal(r.status,200);
+r=await request(pb,'POST',code,{...sample,seq:3,cursor:{x:20,y:20},drag:null});assert.equal(r.data.peers[0].drag.x,400);assert.equal(r.data.peers[0].drag.moving,false);
+r=await request(pa,'GET',code);assert.equal(r.data.peers[0].id,clientB);
+r=await request(pa,'GET','0'.repeat(32));assert.equal(r.status,404);
+r=await request(pa,'POST',code,{...sample,cursor:{x:-50,y:20}});assert.equal(r.status,400);
+db.prepare('UPDATE arena_presence SET updated_at=?').run(Date.now()-6000);
+r=await request(pb,'GET',code);assert.deepEqual(r.data.peers,[]);
+console.log('PASS: shared cursor, live drag, final drag sample, distinct clients, invalid coordinate rejection, room isolation, expired cursors.');
