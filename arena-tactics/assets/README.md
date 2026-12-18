@@ -59,3 +59,12 @@
 | killer/Doctor-addons.webp | 1296 | 792 |
 | killer/Wraith-perks.webp | 1120 | 908 |
 | killer/Wraith-addons.webp | 1296 | 792 |
+
+## サバイバーの任意画像
+
+顔を中心にした正方形のWebP画像（192×192推奨）を、使用権限を確認した上で以下に配置できます。画像未設定時はイニシャルを表示します。
+
+- `portraits/dwight.webp` — ドワイト
+- `portraits/meg.webp` — メグ
+- `portraits/claudette.webp` — クローデット
+- `portraits/jake.webp` — ジェイク

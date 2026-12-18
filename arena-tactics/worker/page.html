@@ -271,10 +271,18 @@ header button,header select{padding:8px 11px}
 .plan-actions{display:flex;gap:7px;flex-wrap:wrap}.plan-actions button{flex:1;white-space:nowrap}
 #planDelete{color:#ffabb0}#planNotice{min-height:1.5em;color:#f0dbab}
 @media(max-width:460px){.plan-dialog{padding:14px}.plan-name-row{flex-wrap:wrap}.plan-name-row input{flex-basis:100%}}
+
+.survivor-portrait{display:inline-grid;place-items:center;width:31px;height:31px;flex:none;border:2px solid var(--portrait-color);border-radius:50%;background-color:#20252e;background-position:center;background-size:cover;background-repeat:no-repeat;color:var(--portrait-color);font-size:15px;font-weight:800}
+.perk-player.survivor-player{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.25;gap:3px;overflow-wrap:anywhere}
+.perk-player .survivor-portrait{width:28px;height:28px}
+.gen-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.leftbar .gen-heading h2{margin:0}
+#genMeterToggle{padding:4px 7px;min-width:47px;font-size:11px;font-weight:700;color:#b8c4d3}
+#genMeterToggle[aria-pressed="true"]{color:#9fe9cb;background:#183e35;border-color:#528e78}
 </style></head><body>
 <header><div><h1>Arena TACTICS</h1><small>Dead by Daylight 非公式作戦盤</small></div><div class="match-selects"><select id="killerSelect" aria-label="対戦キラー"><option value="">キラーを選択</option><option value="Nurse">ナース</option><option value="Blight">ブライト</option><option value="Hillbilly">ヒルビリー</option><option value="Dark-Lord">ドラキュラ（ダークロード）</option><option value="Ghoul">グール</option><option value="Spirit">スピリット</option><option value="Oni">鬼</option><option value="Mastermind">ウェスカー（マスターマインド）</option><option value="Nightmare">ナイトメア</option><option value="Clown">クラウン</option><option value="Demogorgon">デモゴルゴン</option><option value="Cenobite">セノバイト</option><option value="Unknown">アンノウン</option><option value="Doctor">ドクター</option><option value="Wraith">レイス</option></select><select id="map" aria-label="マップ"><option value="coal">コールタワー（時計回り90°）</option><option value="suffocation">サファケーション・ピット</option><option value="bloodlodge">ブラッドロッジ</option><option value="azarov">アザロフの休憩所</option><option value="wreckers">レッカーズヤード</option><option value="wretched">レッチドショップ</option><option value="ormond">オーモンド湖採掘場</option><option value="desert">死の砂漠（180°回転）</option><option value="saloon180">死んだ犬の酒場（1階・2階）</option><option value="blank">空白マップ</option></select></div><div class="spacer"></div><button id="roomButton">共同編集</button><button id="save">作戦保存</button><button id="load">読込</button><button id="export" class="primary">PNG出力</button></header>
 <div class="toolbar"><button data-tool="select" class="active">↖ 選択・移動</button><button data-tool="pen">✎ ペン</button><button data-tool="arrow">➚ 矢印</button><button data-tool="erase">消しゴム</button><div class="sep"></div><div class="swatches" id="colors" aria-label="描画色"></div><select id="width" aria-label="線の太さ"><option value="3">細</option><option value="5" selected>中</option><option value="9">太</option></select><div class="sep"></div><button id="undo" title="Ctrl+Z">↶ 戻す</button><button id="redo" title="Ctrl+Y">↷ やり直す</button><button id="del" title="選択したアイコンを削除（Deleteキー）">選択した駒を削除</button><button id="clear">全消去</button></div>
-<div class="layout"><aside class="leftbar" aria-label="配置アイコン"><h2>プレイヤー</h2><div class="palette" id="players"></div><section class="gen-panel" aria-label="発電機管理"><div class="gen-count"><h2>発電機の設置数</h2><div class="gen-controls"><button id="genMinus" aria-label="発電機を1台減らす">−</button><input id="genCount" type="number" min="0" max="30" step="1" aria-label="発電機の台数"><button id="genPlus" aria-label="発電機を1台増やす">＋</button><button id="genSeven">7台</button></div><div class="gen-summary" id="genSummary" aria-live="polite"></div></div><div><div class="gen-edit-top"><h2>修理進捗</h2><select id="genSelect" aria-label="編集する発電機"></select></div><div class="gen-progress-row"><input type="range" id="genProgress" min="0" max="100" step="1" aria-label="修理進捗（パーセント）"><output id="genPercent" for="genProgress">—</output></div><div class="gen-shortcuts"><button data-progress="0">0%</button><button data-progress="25">25%</button><button data-progress="50">50%</button><button data-progress="75">75%</button><button data-progress="99">99%</button><button data-progress="100">100%</button></div></div></section><h2>マップアイテム</h2><div class="palette" id="items"></div><h2>カスタムマップ</h2><button id="import" style="width:100%">背景画像を追加</button><input class="file" id="image" type="file" accept="image/*"><div class="selectedInfo" id="info">アイコンを選んでマップをクリック → そのままドラッグで移動できます。</div></aside><main class="work"><div class="board-help"><span>中央ドラッグで移動</span><span>発電機の外周を回して進捗調整</span><span>右上の▽で状態・左下の▽でフック</span><span>右クリックで削除</span><span>Ctrl+Zで元に戻す</span><strong id="selectionLabel">選択なし</strong></div><div class="mapstage"><div class="mapframe"><canvas id="board" width="900" height="740" tabindex="0" aria-label="DBD作戦盤。中央ドラッグで駒の移動、発電機の外周を回して修理進捗、右クリックまたはDeleteで削除"></canvas><div id="survivorLayer" class="survivor-layer" aria-label="配置済みサバイバーの状態"></div><div id="presenceLayer" class="presence-layer" aria-hidden="true"></div></div></div><div class="legend" id="coalLegend"><span><i style="background:#9a83be"></i>固有建築</span><span><i style="background:#c17d9f"></i>小屋</span><span><i style="background:#4b8bc1"></i>ランダムエリア</span><span><i style="background:#4a9d70"></i>ジャングル</span><span><i style="background:#73d7bb"></i>発電機</span></div></main><aside class="rightbar" aria-label="パーク管理"><section class="perk-panel" aria-label="サバイバーのパーク"><h2>サバイバーのパーク</h2><div id="killerMapInfo" class="perk-map-info"></div><div id="killerLoadout" class="killer-loadout"></div><div class="perk-rule" id="perkRule"></div><div id="perkTeam" class="perk-team"></div><p class="perk-note">＋で選択・変更／右クリックで解除／アイコンにカーソルを合わせると効果を表示</p><div id="perkSideDetail" class="perk-side-detail" aria-live="polite">パークの効果がここに表示されます。</div></section><div class="status-panel"><div class="status" id="status">コールタワー：発電機7台を仮配置しました。ドラッグで位置を調整できます。</div></div><details class="help-details"><summary>操作・マップについて</summary><div class="note">配置：左のアイコンを選んでマップをクリック（Shiftで連続配置） ／ 移動：アイコンを左ドラッグ ／ 削除：アイコンを右クリック、または選択してDeleteキー。ペン・矢印・消しゴムは上のツールから選択。<br>発電機はクリックして選択するか、左側の一覧から選んで修理進捗を変更できます。台数を減らすと最後に追加した発電機から削除します。<br>追加マップは提供された参考図です。初期発電機位置は練習用の仮配置です。実際の生成位置や向きは異なります。マップ上のサバイバーの横にある小さな欄で、健康状態・フック段階・フックゲージ進捗を編集できます。マップ切替後も状態は保持されます。作戦保存はこのブラウザ内の1枠です。</div></details></aside></div>
+<div class="layout"><aside class="leftbar" aria-label="配置アイコン"><h2>プレイヤー</h2><div class="palette" id="players"></div><section class="gen-panel" aria-label="発電機管理"><div class="gen-count"><h2>発電機の設置数</h2><div class="gen-controls"><button id="genMinus" aria-label="発電機を1台減らす">−</button><input id="genCount" type="number" min="0" max="30" step="1" aria-label="発電機の台数"><button id="genPlus" aria-label="発電機を1台増やす">＋</button><button id="genSeven">7台</button></div><div class="gen-summary" id="genSummary" aria-live="polite"></div></div><div><div class="gen-edit-top"><div class="gen-heading"><h2>修理進捗</h2><button id="genMeterToggle" type="button" aria-pressed="false" aria-label="マップ上の発電機メーター表示" title="マップ上の発電機メーター表示を切り替え">OFF</button></div><select id="genSelect" aria-label="編集する発電機"></select></div><div class="gen-progress-row"><input type="range" id="genProgress" min="0" max="100" step="1" aria-label="修理進捗（パーセント）"><output id="genPercent" for="genProgress">—</output></div><div class="gen-shortcuts"><button data-progress="0">0%</button><button data-progress="25">25%</button><button data-progress="50">50%</button><button data-progress="75">75%</button><button data-progress="99">99%</button><button data-progress="100">100%</button></div></div></section><h2>マップアイテム</h2><div class="palette" id="items"></div><h2>カスタムマップ</h2><button id="import" style="width:100%">背景画像を追加</button><input class="file" id="image" type="file" accept="image/*"><div class="selectedInfo" id="info">アイコンを選んでマップをクリック → そのままドラッグで移動できます。</div></aside><main class="work"><div class="board-help"><span>中央ドラッグで移動</span><span>修理進捗をONにすると外周で調整</span><span>右上の▽で状態・左下の▽でフック</span><span>右クリックで削除</span><span>Ctrl+Zで元に戻す</span><strong id="selectionLabel">選択なし</strong></div><div class="mapstage"><div class="mapframe"><canvas id="board" width="900" height="740" tabindex="0" aria-label="DBD作戦盤。中央ドラッグで駒の移動、修理進捗をONにして発電機の外周で進捗調整、右クリックまたはDeleteで削除"></canvas><div id="survivorLayer" class="survivor-layer" aria-label="配置済みサバイバーの状態"></div><div id="presenceLayer" class="presence-layer" aria-hidden="true"></div></div></div><div class="legend" id="coalLegend"><span><i style="background:#9a83be"></i>固有建築</span><span><i style="background:#c17d9f"></i>小屋</span><span><i style="background:#4b8bc1"></i>ランダムエリア</span><span><i style="background:#4a9d70"></i>ジャングル</span><span><i style="background:#73d7bb"></i>発電機</span></div></main><aside class="rightbar" aria-label="パーク管理"><section class="perk-panel" aria-label="サバイバーのパーク"><h2>サバイバーのパーク</h2><div id="killerMapInfo" class="perk-map-info"></div><div id="killerLoadout" class="killer-loadout"></div><div class="perk-rule" id="perkRule"></div><div id="perkTeam" class="perk-team"></div><p class="perk-note">＋で選択・変更／右クリックで解除／アイコンにカーソルを合わせると効果を表示</p><div id="perkSideDetail" class="perk-side-detail" aria-live="polite">パークの効果がここに表示されます。</div></section><div class="status-panel"><div class="status" id="status">コールタワー：発電機7台を仮配置しました。ドラッグで位置を調整できます。</div></div><details class="help-details"><summary>操作・マップについて</summary><div class="note">配置：左のアイコンを選んでマップをクリック（Shiftで連続配置） ／ 移動：アイコンを左ドラッグ ／ 削除：アイコンを右クリック、または選択してDeleteキー。ペン・矢印・消しゴムは上のツールから選択。<br>発電機はクリックして選択するか、左側の一覧から選んで修理進捗を変更できます。台数を減らすと最後に追加した発電機から削除します。<br>追加マップは提供された参考図です。初期発電機位置は練習用の仮配置です。実際の生成位置や向きは異なります。マップ上のサバイバーの横にある小さな欄で、健康状態・フック段階・フックゲージ進捗を編集できます。マップ切替後も状態は保持されます。作戦保存はこのブラウザ内の1枠です。</div></details></aside></div>
 <dialog id="planDialog" class="plan-dialog" aria-labelledby="planTitle">
 <div class="plan-heading"><h2 id="planTitle">作戦の保存・読込</h2><button id="planClose" type="button">閉じる</button></div>
 <p>配置・描画・発電機進捗・フック・パークなど、今の作戦を名前付きで保存できます。このブラウザだけに保存されます。</p>
@@ -292,11 +300,26 @@ header button,header select{padding:8px 11px}
 </section></div><div class="perk-overlay" id="perkOverlay" hidden><section class="perk-dialog" role="dialog" aria-modal="true" aria-labelledby="perkTitle"><div class="perk-dialog-head"><h2 id="perkTitle">パークを選択</h2><button id="perkClose">閉じる ×</button></div><p id="perkDialogRule"></p><div id="perkDetail" class="perk-detail" aria-live="polite"><strong>パークの効果</strong><span>アイコンにカーソルを合わせるかフォーカスすると表示します。</span></div><div id="perkGrid" class="perk-grid"></div><div class="perk-dialog-foot"><button id="perkRemove">この枠を空にする</button><span id="perkSource" class="perk-note"></span><a id="perkJapaneseLink" class="perk-source-link" href="https://kamigame.jp/dbd/page/207150682694767780.html" target="_blank" rel="noopener">日本語の効果一覧</a><a id="perkWikiLink" class="perk-source-link" href="https://deadbydaylight.wiki.gg/wiki/Survivor_Perks" target="_blank" rel="noopener">Wiki・変更履歴</a></div></section></div><script>
 'use strict';
 const $=id=>document.getElementById(id), c=$('board'), g=c.getContext('2d');
-const defs={s1:['サバイバー1','#48a9ff','1'],s2:['サバイバー2','#4ad38e','2'],s3:['サバイバー3','#ffcf51','3'],s4:['サバイバー4','#bd92ff','4'],killer:['キラー','#f34b57','K'],gen:['発電機','#73d7bb','発'],hook:['フック','#aeb9cb','吊'],pallet:['板','#dbad73','板'],window:['窓枠','#78c5f5','窓'],wall:['破壊壁','#c78c70','壁'],totem:['トーテム','#f4bd70','骨'],gate:['脱出ゲート','#c7d2e4','門'],hatch:['ハッチ','#9fabbf','穴'],chest:['チェスト','#e5bd74','箱']};
+const defs={s1:['ドワイト','#48a9ff','D'],s2:['メグ','#4ad38e','M'],s3:['クローデット','#ffcf51','C'],s4:['ジェイク','#bd92ff','J'],killer:['キラー','#f34b57','K'],gen:['発電機','#73d7bb','発'],hook:['フック','#aeb9cb','吊'],pallet:['板','#dbad73','板'],window:['窓枠','#78c5f5','窓'],wall:['破壊壁','#c78c70','壁'],totem:['トーテム','#f4bd70','骨'],gate:['脱出ゲート','#c7d2e4','門'],hatch:['ハッチ','#9fabbf','穴'],chest:['チェスト','#e5bd74','箱']};
 let logicalW=740,logicalH=900,renderScale=1;
 let scene={map:'coal',coalOrientation:'cw90',background:null,objects:[],lines:[],perkKiller:'',perkBuilds:{},killerLoadouts:{},survivorStates:{}},tool='select',color='#327cf0',selected=null,place=null,drag=null,draft=null,history=[],future=[],bg=null,bgToken=0;
 const clone=x=>JSON.parse(JSON.stringify(x)); const snapshot=()=>clone(scene);
 const survivorKeys=['s1','s2','s3','s4'];
+const survivorPortraits={"s1":{"assetFile":"portraits/dwight.webp","src":null},"s2":{"assetFile":"portraits/meg.webp","src":null},"s3":{"assetFile":"portraits/claudette.webp","src":null},"s4":{"assetFile":"portraits/jake.webp","src":null}};
+const survivorImages={};
+function survivorImage(key){
+ const src=survivorPortraits[key]?.src;
+ if(!src)return null;
+ if(!survivorImages[key]){const im=new Image();survivorImages[key]=im;im.onload=()=>draw();im.src=src}
+ return survivorImages[key];
+}
+function survivorArt(key){
+ const art=document.createElement('span'),src=survivorPortraits[key]?.src;
+ art.className='survivor-portrait';art.style.setProperty?.('--portrait-color',defs[key][1]);art.setAttribute('aria-hidden','true');
+ if(src)art.style.backgroundImage='url("'+src+'")';else art.textContent=defs[key][2];
+ return art;
+}
+
 const healthTypes={healthy:{label:'無傷',color:'#83e0ac',bg:'#183e2e'},injured:{label:'負傷',color:'#ffc27a',bg:'#573620'},down:{label:'ダウン',color:'#ff939d',bg:'#622837'}};
 function normalizeSurvivors(){
  const raw=scene.survivorStates||{},fresh={};
@@ -444,7 +467,14 @@ const coalPoints=[[100,228],[340,255],[690,240],[445,365],[740,370],[100,500],[6
 function newGen(){let points=currentReference()?.points||(scene.map==='coal'?coalPoints:Array.from({length:30},(_,i)=>[100+(i%6)*135,105+Math.floor(i/6)*132]));if(scene.map==='saloon180'&&currentReference())points=points.map(([x,y])=>[x+SALOON_LEFT,y]);let pos=points.find(([x,y])=>!scene.objects.some(o=>Math.hypot(o.x-x,o.y-y)<49));if(!pos){const [w,h]=boardSize();pos=[w/2,h/2];for(let y=70;y<=h-60;y+=48){for(let x=65;x<=w-65;x+=48){if(!scene.objects.some(o=>Math.hypot(o.x-x,o.y-y)<42)){pos=[x,y];break}}if(pos[0]!==w/2||pos[1]!==h/2)break}}return {id:genId(),type:'gen',x:pos[0],y:pos[1],progress:0}}
 function initCoal(){scene.coalOrientation='cw90';for(let i=0;i<7;i++)scene.objects.push(newGen())}
 initCoal();
-let genEditId=null,genEditBefore=null,genDial=null;
+let genEditId=null,genEditBefore=null,genDial=null,genMetersVisible=false;
+$('genMeterToggle').onclick=()=>{
+ if(genDial)return;
+ genMetersVisible=!genMetersVisible;
+ $('genMeterToggle').textContent=genMetersVisible?'ON':'OFF';
+ $('genMeterToggle').setAttribute('aria-pressed',String(genMetersVisible));
+ draw();
+};
 function genControls(){
  const gens=genList(), sel=gens.find(o=>o.id===selected);
  if(sel)genEditId=sel.id;
@@ -496,7 +526,7 @@ function buttons(){
  $('del').disabled=!o;$('selectionLabel').textContent=o?'選択中：'+objectName(o):'選択なし';genControls();renderSurvivorStates();renderPerks()
 }
 function status(t){$('status').textContent=t}
-function mode(t){tool=t;place=null;selected=null;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));document.querySelectorAll('.marker').forEach(b=>b.classList.remove('active'));c.style.cursor=t==='select'?'default':'crosshair';$('info').textContent=t==='select'?'駒の中央を左ドラッグで移動。発電機の外周を回して修理進捗を調整。右クリックで削除。':t==='erase'?'消したい線・アイコンをクリック。':'マップ上でドラッグして描画します。';draw()}
+function mode(t){tool=t;place=null;selected=null;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));document.querySelectorAll('.marker').forEach(b=>b.classList.remove('active'));c.style.cursor=t==='select'?'default':'crosshair';$('info').textContent=t==='select'?'駒の中央を左ドラッグで移動。修理進捗をONにすると発電機の外周で調整。右クリックで削除。':t==='erase'?'消したい線・アイコンをクリック。':'マップ上でドラッグして描画します。';draw()}
 function apply(s){scene=clone(s);if(scene.map==='saloon'){scene.map='blank';scene.background=null}migrateSaloon(scene);normalizePerks();normalizeSurvivors();closePerkPicker(false);
  if(scene.map==='coal'&&scene.coalOrientation!=='cw90'){
   const rotate=p=>{const x=p.x;p.x=740-p.y;p.y=x};
@@ -547,8 +577,6 @@ function coalMap(){
  g.strokeStyle='#f3d9e5';g.lineWidth=4;g.beginPath();g.moveTo(sx+sw*.64,sy+9);g.lineTo(sx+sw-9,sy+9);g.lineTo(sx+sw-9,sy+sh*.33);g.moveTo(sx+sw-9,sy+sh*.65);g.lineTo(sx+sw-9,sy+sh-9);g.lineTo(sx+9,sy+sh-9);g.lineTo(sx+9,sy+9);g.lineTo(sx+sw*.36,sy+9);g.stroke();
  rect(sx+sw*.36,sy+6,sw*.28,6,'#68d1ea');rect(sx+sw-12,sy+sh*.33,6,sh*.32,'#f15d66');upright('小屋',sx+sw/2,sy+sh/2,18,'#fff2f6');g.restore();
  path();g.strokeStyle='#71889c';g.lineWidth=2;g.stroke();
- for(let i=0;i<29;i++){const a=i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(65+i-26);upright(a,X(i+.5),Y(-.5),12,'#a7b5c8')}
- for(let i=0;i<21;i++)upright(String(i+1),X(-.45),Y(i+.5),12,'#a7b5c8');
  g.restore();
  label('コールタワー｜作戦用概略図',370,19,17,'#e7edf4');label('元の図を時計回りに90°回転　／　発電機は仮配置',370,878,13,'#a7b5c8');
 }
@@ -733,9 +761,6 @@ function cleanReferenceMap(key,im,ref){
   diagramText('小屋',mx,my,13*unit,w*.52,'#fff0f7');
  }
  g.restore();shape();g.strokeStyle='#71889c';g.lineWidth=1.5*unit;g.stroke();
- // Keep the original coordinate labels, now drawn at the display resolution.
- for(let i=0;i<nx;i++){const a=i<26?String.fromCharCode(65+i):'a'+String.fromCharCode(97+i-26);diagramText(a,x0+(i+.5)*cw,y0-ch*.48,10*unit,cw*.9,'#a7b5c8')}
- for(let i=0;i<ny;i++)diagramText(String(i+1),x0-cw*.52,y0+(i+.5)*ch,10*unit,cw*.95,'#a7b5c8');
  diagramText(ref.name+'｜板 '+ref.pallets+(im?'':'（概略図）'),(x0+x1)/2,y0-ch*1.45,17*unit,x1-x0,'#e7edf4');
  g.restore();
  if(key==='saloon180')drawSaloonInset();
@@ -757,21 +782,21 @@ function base(){
 function strokeLine(line){const p=line.points;if(p.length<2)return;g.strokeStyle=line.color;g.fillStyle=line.color;g.lineWidth=line.width;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)g.lineTo(p[i].x,p[i].y);g.stroke();if(line.type==='arrow'){const a=p[p.length-2],b=p[p.length-1],angle=Math.atan2(b.y-a.y,b.x-a.x),len=15+line.width;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-len*Math.cos(angle-.52),b.y-len*Math.sin(angle-.52));g.lineTo(b.x-len*Math.cos(angle+.52),b.y-len*Math.sin(angle+.52));g.closePath();g.fill()}}
 function token(o,show=true){const d=defs[o.type],player=o.type==='killer'||o.type.startsWith('s'),r=player?21:17;
  if(o.type==='gen'){
-   const p=progressOf(o),n=genList().findIndex(v=>v.id===o.id)+1,col=p===100?'#73e59b':'#73d7bb';g.save();g.shadowColor='#000a';g.shadowBlur=5;g.fillStyle=p===100?'#234d39':'#111b24';g.beginPath();g.arc(o.x,o.y,20,0,Math.PI*2);g.fill();g.shadowColor='transparent';g.strokeStyle='#75838d';g.lineWidth=3;g.stroke();if(p>0){g.beginPath();g.arc(o.x,o.y,20,-Math.PI/2,-Math.PI/2+Math.PI*2*p/100);g.strokeStyle=col;g.lineWidth=4;g.stroke()}
-   if(show){
+   const p=progressOf(o),n=genList().findIndex(v=>v.id===o.id)+1,col=p===100?'#73e59b':'#73d7bb';g.save();g.shadowColor='#000a';g.shadowBlur=5;g.fillStyle=p===100?'#234d39':'#111b24';g.beginPath();g.arc(o.x,o.y,20,0,Math.PI*2);g.fill();g.shadowColor='transparent';g.strokeStyle='#75838d';g.lineWidth=3;g.stroke();if(genMetersVisible&&p>0){g.beginPath();g.arc(o.x,o.y,20,-Math.PI/2,-Math.PI/2+Math.PI*2*p/100);g.strokeStyle=col;g.lineWidth=4;g.stroke()}
+   if(show&&genMetersVisible){
     const a=-Math.PI/2+Math.PI*2*p/100;
     g.beginPath();g.arc(o.x+20*Math.cos(a),o.y+20*Math.sin(a),4.8,0,Math.PI*2);
     g.fillStyle=col;g.fill();g.lineWidth=1.4;g.strokeStyle='#111b24';g.stroke();
    }
    label(p===100?'✓':'発'+n,o.x,o.y,14,col);
-   const t=p+'%';g.font='700 13px system-ui,sans-serif';const w=g.measureText(t).width+14;rect(o.x-w/2,o.y+24,w,19,'#101820','#51626d',1);label(t,o.x,o.y+33.5,13,col);
+   if(genMetersVisible){const t=p+'%';g.font='700 13px system-ui,sans-serif';const w=g.measureText(t).width+14;rect(o.x-w/2,o.y+24,w,19,'#101820','#51626d',1);label(t,o.x,o.y+33.5,13,col);}
    if(show&&selected===o.id){g.beginPath();g.arc(o.x,o.y,26,0,Math.PI*2);g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([4,3]);g.stroke()}g.restore();return;
  }
  g.save();g.shadowColor='#0005';g.shadowBlur=5;g.shadowOffsetY=2;g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2);g.fillStyle=player?d[1]:'#272c35';g.fill();g.shadowColor='transparent';g.lineWidth=player?2:3;g.strokeStyle=player?'#242832':d[1];g.stroke();
- const face=o.type==='killer'&&perkRules[scene.perkKiller]?perkImage(scene.perkKiller):null;
+ const isSurvivor=survivorKeys.includes(o.type),face=isSurvivor?survivorImage(o.type):o.type==='killer'&&perkRules[scene.perkKiller]?perkImage(scene.perkKiller):null;
  if(face&&face.complete&&face.naturalWidth){
-  g.save();g.beginPath();g.arc(o.x,o.y,r-2,0,Math.PI*2);g.clip();g.drawImage(face,...portraitRect,o.x-r,o.y-r,r*2,r*2);g.restore();
-  g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2);g.strokeStyle='#f34b57';g.lineWidth=3;g.stroke()
+  g.save();g.beginPath();g.arc(o.x,o.y,r-2,0,Math.PI*2);g.clip();if(isSurvivor){g.fillStyle='#20252e';g.fillRect(o.x-r,o.y-r,r*2,r*2);g.drawImage(face,o.x-r,o.y-r,r*2,r*2)}else g.drawImage(face,...portraitRect,o.x-r,o.y-r,r*2,r*2);g.restore();
+  g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2);g.strokeStyle=isSurvivor?d[1]:'#f34b57';g.lineWidth=3;g.stroke()
  }else label(d[2],o.x,o.y,player?19:16,player?'#18212c':d[1]);
  if(show&&selected===o.id){g.beginPath();g.arc(o.x,o.y,r+6,0,Math.PI*2);g.strokeStyle='#f2f5fa';g.lineWidth=2;g.setLineDash([4,3]);g.stroke();g.setLineDash([])}
  if(survivorKeys.includes(o.type)){
@@ -802,7 +827,7 @@ function draw(show=true,animationOnly=false){const portrait=scene.map==='coal'&&
   base();if(cacheReady&&typeof OffscreenCanvas!=='undefined'){const layer=new OffscreenCanvas(bw,bh);layer.getContext('2d').drawImage(c,0,0);mapRasterCache={key,canvas:layer}}
  }
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';scene.lines.forEach(strokeLine);if(draft)strokeLine(draft);scene.objects.forEach(raw=>{const o=show?visualObject(raw):raw;const scale=tokenScale(o);g.save();g.translate(o.x,o.y);g.scale(scale,scale);g.translate(-o.x,-o.y);token(o,show);g.restore()});if(animationOnly){positionSurvivorMinis()}else{buttons();queueRoomSync()}}
-function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
+function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';if(survivorKeys.includes(key)){b.append(survivorArt(key));const name=document.createElement('span');name.textContent=d[0];b.append(name)}else b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
 palette('players',['s1','s2','s3','s4','killer']);palette('items',['gen','hook','pallet','window','wall','totem','gate','hatch','chest']);
 for(const col of ['#ec414d','#f69a36','#e4bc26','#27ac66','#15a8be','#327cf0','#a262e2','#f065a4','#ffffff','#181b22']){const b=document.createElement('button');b.className='swatch'+(col===color?' active':'');b.style.background=col;b.title=col;b.setAttribute('aria-label','描画色 '+col);b.onclick=()=>{color=col;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('colors').append(b)}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset.tool));
@@ -810,6 +835,7 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset
 // Track unwrapped angle deltas so crossing 12 o'clock stops at 0/100 rather than jumping.
 function dialAngle(p,o){return (Math.atan2(p.y-o.y,p.x-o.x)+Math.PI/2+2*Math.PI)%(2*Math.PI)}
 function dialHit(p){
+ if(!genMetersVisible)return null;
  for(const raw of [...scene.objects].reverse()){
   const o=visualObject(raw),scale=tokenScale(o),r=Math.hypot(p.x-o.x,p.y-o.y)/scale;
   if(o.type==='gen'){
@@ -856,7 +882,7 @@ function rawBoardPoint(e){const r=c.getBoundingClientRect();return{x:(e.clientX-
 function hit(p){
  const objects=[...scene.objects].reverse();
  return objects.find(o=>Math.hypot(o.x-p.x,o.y-p.y)<= (o.type==='gen'?23:o.type==='killer'||o.type.startsWith('s')?24:20)*tokenScale(o))
- ||objects.find(o=>o.type==='gen'&&Math.abs(o.x-p.x)<=27*tokenScale(o)&&p.y>=o.y+23*tokenScale(o)&&p.y<=o.y+44*tokenScale(o))
+ ||(genMetersVisible&&objects.find(o=>o.type==='gen'&&Math.abs(o.x-p.x)<=27*tokenScale(o)&&p.y>=o.y+23*tokenScale(o)&&p.y<=o.y+44*tokenScale(o)))
 ;
 }
 function distance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
@@ -1043,7 +1069,7 @@ $('planDialog').addEventListener('close',()=>{planTrigger?.focus();planTrigger=n
 $('planName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();changePlan('create')}};
 for(const [id,action] of [['planCreate','create'],['planLoad','load'],['planOverwrite','overwrite'],['planRename','rename'],['planDelete','delete']])$(id).onclick=()=>changePlan(action);
 window.addEventListener('storage',e=>{if(e.key===planStorageKey&&$('planDialog').open)withPlans(plans=>renderPlans(plans))});
-$('export').onclick=()=>{const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!im.complete||!im.naturalWidth){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(!floor.complete||!floor.naturalWidth){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
+$('export').onclick=()=>{if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!im.complete||!im.naturalWidth){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(!floor.complete||!floor.naturalWidth){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
 // The supplied sheets are the source of truth; icon positions follow their original row-major order.
 const emptyBuild=()=>Array.from({length:4},()=>Array(4).fill(null));
 let perkSlot=null,perkSignature='',perkTrigger=null;
@@ -1120,10 +1146,10 @@ function renderPerks(){
  if(rule)perkImage(key);
  for(let p=0;p<4;p++){
   const row=document.createElement('div');row.className='perk-row';
-  const name=document.createElement('span');name.className='perk-player';name.style.color=defs['s'+(p+1)][1];name.textContent='サバイバー'+(p+1);row.append(name);
+  const playerKey='s'+(p+1),name=document.createElement('span');name.className='perk-player survivor-player';name.style.color=defs[playerKey][1];name.append(survivorArt(playerKey));const playerName=document.createElement('span');playerName.textContent=defs[playerKey][0];name.append(playerName);row.append(name);
   for(let j=0;j<4;j++){
    const val=build[p][j],b=document.createElement('button');b.type='button';b.className='perk-slot'+(val===null?'':' filled');b.disabled=!rule;
-   const title='サバイバー'+(p+1)+'・パーク枠'+(j+1)+(val===null?'（未設定）':'：'+perkDetails(key,val)[1]);
+   const title=defs['s'+(p+1)][0]+'・パーク枠'+(j+1)+(val===null?'（未設定）':'：'+perkDetails(key,val)[1]);
    b.setAttribute('aria-label',title);b.title=title+'：クリックで変更、右クリックで解除';
    if(val===null)b.textContent='＋';else if(rule){b.append(perkArt(key,val));b.title=perkDetails(key,val)[1]+'：'+perkDetails(key,val)[2];b.onmouseenter=b.onfocus=()=>showPerkDetails('perkSideDetail',key,val)}
    b.onclick=()=>openPerkPicker(p,j,b);
@@ -1149,7 +1175,7 @@ function refreshPerkPicker(){
  $('perkWikiLink').href='https://deadbydaylight.wiki.gg/wiki/Survivor_Perks';
  const key=scene.perkKiller,rule=perkRules[key];if(!rule){closePerkPicker(false);return}
  const {p,j}=perkSlot,build=currentBuild();
- $('perkTitle').textContent=rule.name+'戦｜サバ '+(p+1)+'・枠 '+(j+1);
+ $('perkTitle').textContent=rule.name+'戦｜'+defs['s'+(p+1)][0]+'・枠 '+(j+1);
  $('perkDialogRule').textContent=perkRuleText(rule)+'。カーソルを合わせると詳細、クリックで装備。数値はⅠ／Ⅱ／Ⅲの順（単一値は共通）。';
  if(build[p][j]!==null)showPerkDetails('perkDetail',key,build[p][j]);else $('perkDetail').textContent='アイコンにカーソルを合わせると名前と効果が表示されます。';
  $('perkSource').textContent='許可パーク：提供資料 '+rule.date+' ／ 効果：通常ゲーム仕様（2026/12/17参照）';
@@ -1298,7 +1324,7 @@ function canvasWithPerks(){
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='700 21px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.fillText(rule.name+'戦：パーク',x,26);
  ctx.font='13px system-ui,sans-serif';ctx.fillStyle='#c5cfdd';ctx.fillText(rule.count+'種類 ／ '+(rule.limited?'重複禁止':'重複制限の記載なし'),x,51);
  for(let p=0;p<4;p++){
-  const y=82+p*90;ctx.font='700 15px system-ui,sans-serif';ctx.fillStyle=defs['s'+(p+1)][1];ctx.fillText('サバイバー '+(p+1),x,y);const st=scene.survivorStates['s'+(p+1)],h=healthTypes[st.health];ctx.font='700 13px system-ui,sans-serif';ctx.fillStyle=h.color;ctx.fillText(h.label+'  ／  '+st.hooks+'/3・'+st.hookRemaining+'%',x+112,y);
+  const y=82+p*90;ctx.font='700 15px system-ui,sans-serif';ctx.fillStyle=defs['s'+(p+1)][1];ctx.fillText(defs['s'+(p+1)][0],x,y);const st=scene.survivorStates['s'+(p+1)],h=healthTypes[st.health];ctx.font='700 13px system-ui,sans-serif';ctx.fillStyle=h.color;ctx.fillText(h.label+'  ／  '+st.hooks+'/3・'+st.hookRemaining+'%',x+112,y);
   for(let j=0;j<4;j++){
    const xx=x+j*69,yy=y+14,v=build[p][j];ctx.fillStyle='#12131b';ctx.fillRect(xx,yy,62,62);ctx.strokeStyle='#705288';ctx.strokeRect(xx,yy,62,62);
    if(v!==null){if(im)ctx.drawImage(im,...spriteRect(v),xx,yy,62,62);else exportTextIcon(ctx,perkDetails(key,v)[1],xx,yy)}

@@ -34,7 +34,7 @@ assert(g.hidden);m.children[3].onclick();assert(!g.hidden);m.children[3].onclick
 assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);hook.onchange({target:{value:'2'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),0);assert.equal(Number(meter.value),0);hook.onchange({target:{value:'1'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),0);meter.oninput({target:{value:43}});meter.onchange();
 assert(!g.hidden);m.children[3].onclick();assert(g.hidden);m.children[3].onclick();assert(!g.hidden);assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);assert.equal(g.className,'survivor-mini-gauge');assert(g.style.top.endsWith('px'));
 const old=m.style.left;board.listeners.pointerdown(ev(170,180));board.listeners.pointermove(ev(250,200));board.listeners.pointerup(ev(250,200));assert.notEqual(m.style.left,old);
-frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert(get('players').children[0].innerHTML.includes('サバイバー1'));
+frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert.equal(get('players').children[0].children[1].textContent,'ドワイト');assert.equal(get('players').children[0].children[0].className,'survivor-portrait');
 frames.length=0;evaluate('draw(false)');assert(frames.some(f=>f.text==='吊1  43%'));
 assert(evaluate('sampleTween({from:{x:0,y:0},to:{x:100,y:50},start:0,end:100},50).x')===50);
 assert(evaluate('(()=>{const o=scene.objects.find(o=>o.type==="s1");remoteDisplay.set(o.id,{x:470,y:300});const v=visualObject(o);remoteDisplay.clear();return v.x===470&&o.x!==470})()'));
@@ -44,6 +44,8 @@ console.log('PASS: only miniature arrow, explicit menu, hook 0–2, gauge slider
 // Generator ring: clockwise from 0 to 100; reverse across top clamps, not wraps.
 // The marker stays at the same coordinates while its repair progress changes.
 evaluate("scene.objects=[{id:'dial-test',type:'gen',x:450,y:350,progress:0}];mode('select');draw()");
+assert.equal(evaluate('genMetersVisible'),false);frames.length=0;evaluate('draw()');assert(!frames.some(f=>/^\d+%$/.test(f.text)));assert.equal(evaluate('dialHit({x:450,y:330})'),null);
+get('genMeterToggle').click();assert.equal(evaluate('genMetersVisible'),true);assert.equal(get('genMeterToggle').textContent,'ON');frames.length=0;evaluate('draw()');assert(frames.some(f=>f.text==='0%'));
 board.listeners.pointerdown(ev(450,330));
 board.listeners.pointermove(ev(470,350));
 assert.equal(evaluate("genList()[0].progress"),25);
@@ -58,7 +60,7 @@ assert.equal(evaluate("genList()[0].progress"),100);
 board.listeners.pointerup(ev(454,330));
 assert.equal(evaluate("genList()[0].x"),450);
 assert.equal(evaluate("genList()[0].y"),350);
-assert.equal(get('genPercent').textContent,'100%');
+assert.equal(get('genPercent').textContent,'100%');get('genMeterToggle').click();assert.equal(get('genMeterToggle').textContent,'OFF');frames.length=0;evaluate('draw()');assert(!frames.some(f=>f.text==='100%'));assert.equal(evaluate('genList()[0].progress'),100);get('genMeterToggle').click();
 get('undo').click();assert.equal(evaluate("genList()[0].progress"),0);
 board.listeners.pointerdown(ev(450,350));
 board.listeners.pointermove(ev(480,380));
@@ -75,8 +77,12 @@ for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','orm
  assert.equal(evaluate("genList().length"),7);
  assert(frames.some(f=>f.text.includes('｜板 ')),key+': text');
  assert(frames.some(f=>f.text.includes('板0〜1枚')||f.text.includes('板1枚')),key+': tile');
- assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));
+ assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)),key+': coordinate axes hidden');
 }
+frames.length=0;get('map').value='coal';get('map').onchange();assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)));
+assert.equal(evaluate('survivorKeys.map(k=>defs[k][0]).join(",")'),'ドワイト,メグ,クローデット,ジェイク');
+assert.equal(evaluate('survivorKeys.map(k=>survivorPortraits[k].assetFile).length'),4);
+console.log('PASS: survivor portraits, progress meter toggle (default OFF), hidden map coordinate labels.');
 console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, corrected For the People, map vector labels, original desert two-pallet tiles.');
 
 // Named saves: preserve the legacy slot, independently snapshot complete boards,
