@@ -44,7 +44,7 @@ console.log('PASS: only miniature arrow, explicit menu, hook 0–2, gauge slider
 // Generator ring: clockwise from 0 to 100; reverse across top clamps, not wraps.
 // The marker stays at the same coordinates while its repair progress changes.
 evaluate("scene.objects=[{id:'dial-test',type:'gen',x:450,y:350,progress:0}];mode('select');draw()");
-assert.equal(evaluate('genMetersVisible'),false);frames.length=0;evaluate('draw()');assert(imageDraws.some(args=>args[0]===evaluate('generatorImage()')));assert(evaluate("decodeURIComponent(generatorImage().data.split(',')[1])===itemArt('gen')"));assert(!frames.some(f=>/^発\d+$/.test(f.text)));assert(frames.some(f=>f.text==='G1'));assert(!frames.some(f=>/^\d+%$/.test(f.text)));assert.equal(evaluate('dialHit({x:450,y:330})'),null);
+assert.equal(evaluate('genMetersVisible'),false);frames.length=0;evaluate('draw()');assert(imageDraws.some(args=>args[0]===evaluate('generatorImage()')));assert(evaluate("decodeURIComponent(generatorImage().data.split(',')[1])===itemArt('gen')"));assert(!frames.some(f=>/^発\d+$/.test(f.text)));assert(!frames.some(f=>/^G\d+$/.test(f.text)));assert.equal(get('genSelect').options[0].text,'発電機1');assert(!frames.some(f=>/^\d+%$/.test(f.text)));assert.equal(evaluate('dialHit({x:450,y:330})'),null);
 get('genMeterToggle').click();assert.equal(evaluate('genMetersVisible'),true);assert.equal(get('genMeterToggle').textContent,'ON');frames.length=0;evaluate('draw()');assert(frames.some(f=>f.text==='0%'));
 board.listeners.pointerdown(ev(450,330));
 board.listeners.pointermove(ev(470,350));
@@ -60,7 +60,7 @@ assert.equal(evaluate("genList()[0].progress"),100);
 board.listeners.pointerup(ev(454,330));
 assert.equal(evaluate("genList()[0].x"),450);
 assert.equal(evaluate("genList()[0].y"),350);
-assert.equal(get('genPercent').textContent,'100%');get('genMeterToggle').click();assert.equal(get('genMeterToggle').textContent,'OFF');frames.length=0;evaluate('draw()');assert(!frames.some(f=>f.text==='100%'));assert.equal(evaluate('genList()[0].progress'),100);get('genMeterToggle').click();
+assert.equal(get('genPercent').textContent,'100%');assert.equal(get('genSelect').options[0].text,'発電機1');frames.length=0;evaluate('draw()');assert(!frames.some(f=>/^G\d+$/.test(f.text)||f.text==='✓'));get('genMeterToggle').click();assert.equal(get('genMeterToggle').textContent,'OFF');frames.length=0;evaluate('draw()');assert(!frames.some(f=>f.text==='100%'));assert.equal(evaluate('genList()[0].progress'),100);get('genMeterToggle').click();
 get('undo').click();assert.equal(evaluate("genList()[0].progress"),0);
 board.listeners.pointerdown(ev(450,350));
 board.listeners.pointermove(ev(480,380));

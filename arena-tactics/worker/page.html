@@ -487,7 +487,7 @@ function genControls(){
  $('genMinus').disabled=gens.length===0;$('genPlus').disabled=gens.length>=30;
  const complete=gens.filter(o=>progressOf(o)===100).length;
  $('genSummary').textContent='完了 '+complete+'台 ／ 未完了 '+(gens.length-complete)+'台';
- const picker=$('genSelect'), options=gens.map((o,i)=>({id:o.id,text:'発電機 '+(i+1)+(inSaloon2F(o)?'（2階）':'')+' · '+progressOf(o)+'%'}));
+ const picker=$('genSelect'), options=gens.map((o,i)=>({id:o.id,text:'発電機'+(i+1)+(inSaloon2F(o)?'（2階）':'')}));
  if(picker.options.length!==Math.max(1,options.length)||options.some((o,i)=>picker.options[i]?.value!==o.id)){
    picker.replaceChildren(...(options.length?options.map(o=>new Option(o.text,o.id)):[new Option('発電機なし','')]));
  }else options.forEach((o,i)=>{if(picker.options[i].text!==o.text)picker.options[i].text=o.text});
@@ -785,12 +785,9 @@ function base(){
 function strokeLine(line){const p=line.points;if(p.length<2)return;g.strokeStyle=line.color;g.fillStyle=line.color;g.lineWidth=line.width;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)g.lineTo(p[i].x,p[i].y);g.stroke();if(line.type==='arrow'){const a=p[p.length-2],b=p[p.length-1],angle=Math.atan2(b.y-a.y,b.x-a.x),len=15+line.width;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-len*Math.cos(angle-.52),b.y-len*Math.sin(angle-.52));g.lineTo(b.x-len*Math.cos(angle+.52),b.y-len*Math.sin(angle+.52));g.closePath();g.fill()}}
 function token(o,show=true){const d=defs[o.type],player=o.type==='killer'||o.type.startsWith('s'),r=player?21:17;
  if(o.type==='gen'){
-   const p=progressOf(o),n=genList().findIndex(v=>v.id===o.id)+1,col=p===100?'#73e59b':'#73d7bb';g.save();g.shadowColor='#000a';g.shadowBlur=5;g.fillStyle=p===100?'#234d39':'#111b24';g.beginPath();g.arc(o.x,o.y,20,0,Math.PI*2);g.fill();g.shadowColor='transparent';g.strokeStyle='#75838d';g.lineWidth=3;g.stroke();if(genMetersVisible&&p>0){g.beginPath();g.arc(o.x,o.y,20,-Math.PI/2,-Math.PI/2+Math.PI*2*p/100);g.strokeStyle=col;g.lineWidth=4;g.stroke()}
+   const p=progressOf(o),col=p===100?'#73e59b':'#73d7bb';g.save();g.shadowColor='#000a';g.shadowBlur=5;g.fillStyle=p===100?'#234d39':'#111b24';g.beginPath();g.arc(o.x,o.y,20,0,Math.PI*2);g.fill();g.shadowColor='transparent';g.strokeStyle='#75838d';g.lineWidth=3;g.stroke();if(genMetersVisible&&p>0){g.beginPath();g.arc(o.x,o.y,20,-Math.PI/2,-Math.PI/2+Math.PI*2*p/100);g.strokeStyle=col;g.lineWidth=4;g.stroke()}
    const art=generatorImage();
    if(art.complete&&art.naturalWidth){g.drawImage(art,o.x-16.5,o.y-16.5,33,33)}else label('⚡',o.x,o.y,16,col);
-   const tag=p===100?'✓':'G'+n;
-   g.font='700 10px system-ui,sans-serif';const tw=g.measureText(tag).width+6;
-   const tx=o.y>=34?o.x:Math.max(12,Math.min(logicalW-12,o.x+26)),ty=o.y>=34?o.y-33:Math.max(2,o.y-15);rect(tx-tw/2,ty,tw,12,'#111b24',col,1);label(tag,tx,ty+6,10,col);
    if(show&&genMetersVisible){
     const a=-Math.PI/2+Math.PI*2*p/100;
     g.beginPath();g.arc(o.x+20*Math.cos(a),o.y+20*Math.sin(a),4.8,0,Math.PI*2);
