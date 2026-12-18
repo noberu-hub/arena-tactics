@@ -248,6 +248,9 @@ header button,header select{padding:8px 11px}
 #items{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #items .marker{min-height:40px;padding:3px 0;font-size:10px;gap:1px}
 #items .symbol{font-size:15px}
+#items .item-pictogram{display:block;width:28px;height:28px;flex:none;pointer-events:none}
+#items .marker{min-height:42px;display:grid;place-items:center;padding:4px}
+#players>.marker .survivor-portrait{width:34px;height:34px}
 @media(max-width:1120px) and (min-width:801px){.layout{grid-template-columns:178px minmax(0,1fr) 244px}.leftbar{padding:8px}}
 @media(max-width:800px){.layout{grid-template-columns:166px minmax(0,1fr)}.leftbar{padding:7px}}
 @media(max-width:600px){.layout{display:flex;flex-direction:column}.leftbar{order:0}.work{order:1}.rightbar{order:2}.match-selects{width:100%}.match-selects select{flex:1;max-width:100%;width:0}.leftbar .gen-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#items{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -300,7 +303,7 @@ header button,header select{padding:8px 11px}
 </section></div><div class="perk-overlay" id="perkOverlay" hidden><section class="perk-dialog" role="dialog" aria-modal="true" aria-labelledby="perkTitle"><div class="perk-dialog-head"><h2 id="perkTitle">パークを選択</h2><button id="perkClose">閉じる ×</button></div><p id="perkDialogRule"></p><div id="perkDetail" class="perk-detail" aria-live="polite"><strong>パークの効果</strong><span>アイコンにカーソルを合わせるかフォーカスすると表示します。</span></div><div id="perkGrid" class="perk-grid"></div><div class="perk-dialog-foot"><button id="perkRemove">この枠を空にする</button><span id="perkSource" class="perk-note"></span><a id="perkJapaneseLink" class="perk-source-link" href="https://kamigame.jp/dbd/page/207150682694767780.html" target="_blank" rel="noopener">日本語の効果一覧</a><a id="perkWikiLink" class="perk-source-link" href="https://deadbydaylight.wiki.gg/wiki/Survivor_Perks" target="_blank" rel="noopener">Wiki・変更履歴</a></div></section></div><script>
 'use strict';
 const $=id=>document.getElementById(id), c=$('board'), g=c.getContext('2d');
-const defs={s1:['ドワイト','#48a9ff','D'],s2:['メグ','#4ad38e','M'],s3:['クローデット','#ffcf51','C'],s4:['ジェイク','#bd92ff','J'],killer:['キラー','#f34b57','K'],gen:['発電機','#73d7bb','発'],hook:['フック','#aeb9cb','吊'],pallet:['板','#dbad73','板'],window:['窓枠','#78c5f5','窓'],wall:['破壊壁','#c78c70','壁'],totem:['トーテム','#f4bd70','骨'],gate:['脱出ゲート','#c7d2e4','門'],hatch:['ハッチ','#9fabbf','穴'],chest:['チェスト','#e5bd74','箱']};
+const defs={s1:['サバイバー1','#48a9ff','D'],s2:['サバイバー2','#4ad38e','M'],s3:['サバイバー3','#ffcf51','C'],s4:['サバイバー4','#bd92ff','J'],killer:['キラー','#f34b57','K'],gen:['発電機','#73d7bb','発'],hook:['フック','#aeb9cb','吊'],pallet:['板','#dbad73','板'],window:['窓枠','#78c5f5','窓'],wall:['破壊壁','#c78c70','壁'],totem:['トーテム','#f4bd70','骨'],gate:['脱出ゲート','#c7d2e4','門'],hatch:['ハッチ','#9fabbf','穴'],chest:['チェスト','#e5bd74','箱']};
 let logicalW=740,logicalH=900,renderScale=1;
 let scene={map:'coal',coalOrientation:'cw90',background:null,objects:[],lines:[],perkKiller:'',perkBuilds:{},killerLoadouts:{},survivorStates:{}},tool='select',color='#327cf0',selected=null,place=null,drag=null,draft=null,history=[],future=[],bg=null,bgToken=0;
 const clone=x=>JSON.parse(JSON.stringify(x)); const snapshot=()=>clone(scene);
@@ -827,7 +830,19 @@ function draw(show=true,animationOnly=false){const portrait=scene.map==='coal'&&
   base();if(cacheReady&&typeof OffscreenCanvas!=='undefined'){const layer=new OffscreenCanvas(bw,bh);layer.getContext('2d').drawImage(c,0,0);mapRasterCache={key,canvas:layer}}
  }
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';scene.lines.forEach(strokeLine);if(draft)strokeLine(draft);scene.objects.forEach(raw=>{const o=show?visualObject(raw):raw;const scale=tokenScale(o);g.save();g.translate(o.x,o.y);g.scale(scale,scale);g.translate(-o.x,-o.y);token(o,show);g.restore()});if(animationOnly){positionSurvivorMinis()}else{buttons();queueRoomSync()}}
-function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';if(survivorKeys.includes(key)){b.append(survivorArt(key));const name=document.createElement('span');name.textContent=d[0];b.append(name)}else b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
+const itemShapes={
+ gen:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M6 9V5h3v4m2 0V5h3v4m2 0V5h3v4M4 16H2m18 0h2M7 20v2m10-2v2M7 12v5m5-5v5m5-5v5"/><path d="M20 12h2v2"/>',
+ hook:'<path d="M12 2v10c0 2-2 2-2 0m2-5c3 1 5 4 5 7a5 5 0 0 1-10 0v-2l3 3M12 2h4"/><path d="M7 12l-2 4"/>',
+ pallet:'<path d="M3 8l15-5 3 4-15 5-3-4zm0 6l15-5 3 4-15 5-3-4zm0 6l15-5 3 4-15 4-3-3zM8 6l7 15M16 4l5 14"/>',
+ window:'<rect x="3" y="3" width="18" height="17" rx="1"/><path d="M7 7h10v9H7zm5 0v9M2 21h20"/>',
+ wall:'<path d="M3 4h18v16H3zM3 9h18M3 14h18M8 4v5m8 0v5M8 14v6"/><path stroke="#151921" stroke-width="3.4" d="M14 3l-3 6 3 4-3 8"/><path d="M14 3l-3 6 3 4-3 8"/>',
+ totem:'<path d="M5 21l14-11M19 21L5 10M12 21V9"/><path d="M6.5 8a5.5 5.5 0 0 1 11 0v2l-2.5 2v2h-6v-2L6.5 10z"/><circle cx="10" cy="8" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="8" r="1" fill="currentColor" stroke="none"/>',
+ gate:'<path d="M3 21V4h18v17M6 21V7l6 2v12m6 0V7l-6 2m-9 12h18"/><path d="M9 14v2m6-2v2"/>',
+ hatch:'<path d="M3 14l14-4 4 6-14 5zM3 14V8l14-5v7M6 10l8-3m-7 10 9-3m-5 5 7-2"/>',
+ chest:'<path d="M3 11h18v9H3zM3 11V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4M7 4v7m10-7v7"/><rect x="10" y="10" width="4" height="5" rx="1"/>'
+};
+function itemArt(key){return `<svg class="item-pictogram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:${defs[key][1]}">${itemShapes[key]}</svg>`;}
+function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';if(survivorKeys.includes(key)){b.append(survivorArt(key));b.title=d[0]}else if(itemShapes[key]){b.innerHTML=itemArt(key);b.title=d[0]}else b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
 palette('players',['s1','s2','s3','s4','killer']);palette('items',['gen','hook','pallet','window','wall','totem','gate','hatch','chest']);
 for(const col of ['#ec414d','#f69a36','#e4bc26','#27ac66','#15a8be','#327cf0','#a262e2','#f065a4','#ffffff','#181b22']){const b=document.createElement('button');b.className='swatch'+(col===color?' active':'');b.style.background=col;b.title=col;b.setAttribute('aria-label','描画色 '+col);b.onclick=()=>{color=col;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('colors').append(b)}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset.tool));
@@ -1146,7 +1161,7 @@ function renderPerks(){
  if(rule)perkImage(key);
  for(let p=0;p<4;p++){
   const row=document.createElement('div');row.className='perk-row';
-  const playerKey='s'+(p+1),name=document.createElement('span');name.className='perk-player survivor-player';name.style.color=defs[playerKey][1];name.append(survivorArt(playerKey));const playerName=document.createElement('span');playerName.textContent=defs[playerKey][0];name.append(playerName);row.append(name);
+  const playerKey='s'+(p+1),name=document.createElement('span');name.className='perk-player survivor-player';name.style.color=defs[playerKey][1];name.append(survivorArt(playerKey));name.title=defs[playerKey][0];name.setAttribute('aria-label',defs[playerKey][0]);row.append(name);
   for(let j=0;j<4;j++){
    const val=build[p][j],b=document.createElement('button');b.type='button';b.className='perk-slot'+(val===null?'':' filled');b.disabled=!rule;
    const title=defs['s'+(p+1)][0]+'・パーク枠'+(j+1)+(val===null?'（未設定）':'：'+perkDetails(key,val)[1]);
@@ -1324,7 +1339,7 @@ function canvasWithPerks(){
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.font='700 21px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.fillText(rule.name+'戦：パーク',x,26);
  ctx.font='13px system-ui,sans-serif';ctx.fillStyle='#c5cfdd';ctx.fillText(rule.count+'種類 ／ '+(rule.limited?'重複禁止':'重複制限の記載なし'),x,51);
  for(let p=0;p<4;p++){
-  const y=82+p*90;ctx.font='700 15px system-ui,sans-serif';ctx.fillStyle=defs['s'+(p+1)][1];ctx.fillText(defs['s'+(p+1)][0],x,y);const st=scene.survivorStates['s'+(p+1)],h=healthTypes[st.health];ctx.font='700 13px system-ui,sans-serif';ctx.fillStyle=h.color;ctx.fillText(h.label+'  ／  '+st.hooks+'/3・'+st.hookRemaining+'%',x+112,y);
+  const y=82+p*90,playerKey='s'+(p+1),face=survivorImage(playerKey);ctx.save();ctx.beginPath();ctx.arc(x+13,y,12,0,Math.PI*2);ctx.fillStyle='#20252e';ctx.fill();ctx.clip();if(face&&face.complete&&face.naturalWidth)ctx.drawImage(face,x+1,y-12,24,24);else{ctx.textAlign='center';ctx.font='700 14px system-ui,sans-serif';ctx.fillStyle=defs[playerKey][1];ctx.fillText(defs[playerKey][2],x+13,y)}ctx.restore();ctx.beginPath();ctx.arc(x+13,y,12,0,Math.PI*2);ctx.strokeStyle=defs[playerKey][1];ctx.lineWidth=2;ctx.stroke();const st=scene.survivorStates['s'+(p+1)],h=healthTypes[st.health];ctx.font='700 13px system-ui,sans-serif';ctx.fillStyle=h.color;ctx.fillText(h.label+'  ／  '+st.hooks+'/3・'+st.hookRemaining+'%',x+37,y);
   for(let j=0;j<4;j++){
    const xx=x+j*69,yy=y+14,v=build[p][j];ctx.fillStyle='#12131b';ctx.fillRect(xx,yy,62,62);ctx.strokeStyle='#705288';ctx.strokeRect(xx,yy,62,62);
    if(v!==null){if(im)ctx.drawImage(im,...spriteRect(v),xx,yy,62,62);else exportTextIcon(ctx,perkDetails(key,v)[1],xx,yy)}

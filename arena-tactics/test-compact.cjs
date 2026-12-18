@@ -34,7 +34,7 @@ assert(g.hidden);m.children[3].onclick();assert(!g.hidden);m.children[3].onclick
 assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);hook.onchange({target:{value:'2'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),0);assert.equal(Number(meter.value),0);hook.onchange({target:{value:'1'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),0);meter.oninput({target:{value:43}});meter.onchange();
 assert(!g.hidden);m.children[3].onclick();assert(g.hidden);m.children[3].onclick();assert(!g.hidden);assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);assert.equal(g.className,'survivor-mini-gauge');assert(g.style.top.endsWith('px'));
 const old=m.style.left;board.listeners.pointerdown(ev(170,180));board.listeners.pointermove(ev(250,200));board.listeners.pointerup(ev(250,200));assert.notEqual(m.style.left,old);
-frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert.equal(get('players').children[0].children[1].textContent,'ドワイト');assert.equal(get('players').children[0].children[0].className,'survivor-portrait');
+frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert(get('players').children.slice(0,4).every(b=>b.children.length===1&&b.children[0].className==='survivor-portrait'));assert(get('perkTeam').children.every(row=>row.children[0].children.length===1&&row.children[0].children[0].className==='survivor-portrait'));assert.equal(get('items').children.length,9);assert(get('items').children.every(b=>b.innerHTML.startsWith('<svg ')&&b.innerHTML.endsWith('</svg>')&&b.title&&!b.innerHTML.includes(b.title)));assert.equal(new Set(get('items').children.map(b=>b.innerHTML)).size,9);assert.equal(get('players').children[0].children[0].className,'survivor-portrait');
 frames.length=0;evaluate('draw(false)');assert(frames.some(f=>f.text==='吊1  43%'));
 assert(evaluate('sampleTween({from:{x:0,y:0},to:{x:100,y:50},start:0,end:100},50).x')===50);
 assert(evaluate('(()=>{const o=scene.objects.find(o=>o.type==="s1");remoteDisplay.set(o.id,{x:470,y:300});const v=visualObject(o);remoteDisplay.clear();return v.x===470&&o.x!==470})()'));
@@ -80,7 +80,7 @@ for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','orm
  assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)),key+': coordinate axes hidden');
 }
 frames.length=0;get('map').value='coal';get('map').onchange();assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)));
-assert.equal(evaluate('survivorKeys.map(k=>defs[k][0]).join(",")'),'ドワイト,メグ,クローデット,ジェイク');
+assert.equal(evaluate('survivorKeys.map(k=>defs[k][0]).join(",")'),'サバイバー1,サバイバー2,サバイバー3,サバイバー4');
 assert.equal(evaluate('survivorKeys.map(k=>survivorPortraits[k].assetFile).length'),4);
 console.log('PASS: survivor portraits, progress meter toggle (default OFF), hidden map coordinate labels.');
 console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, corrected For the People, map vector labels, original desert two-pallet tiles.');
