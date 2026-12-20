@@ -128,7 +128,7 @@ for(const [key,names] of Object.entries(rotatedPhotoLabels)){
   const point=evaluate(`mapPhotoPoint(scene.map,${(x0+x1)/2},${(y0+y1)/2})`);
   assert(names.includes(name));const hits=frames.filter(f=>f.text===name);
   assert.equal(hits.length,1,key+' '+name);assert(Math.abs(hits[0].angle)<1e-6,key+' upright');
-  assert(Math.abs(hits[0].x-point.x)<1e-6&&Math.abs(hits[0].y-point.y)<1e-6,key+' centre');
+  const [dx,dy]=layout.nudges?.[name]||[0,0];assert(Math.abs(hits[0].x-point.x-dx)<1e-6&&Math.abs(hits[0].y-point.y-dy)<1e-6,key+' centre or collision offset');
  }
  for(const text of [`${layout.title} • ${layout.area} sqT`,...layout.legend.map(l=>l[0])]){
   const hits=frames.filter(f=>f.text===text);assert.equal(hits.length,1,key+' '+text);assert(Math.abs(hits[0].angle)<1e-6);
