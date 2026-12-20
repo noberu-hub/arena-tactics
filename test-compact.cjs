@@ -72,16 +72,34 @@ assert.equal(evaluate("genList()[0].progress"),0);
 assert.equal(evaluate("perkCatalog.find(p=>p[0]==='For the People')[1]"),'人々のために');
 assert(evaluate("perkCatalog.find(p=>p[0]==='For the People')[2].includes('80／70／60')"));
 assert.equal(evaluate("cleanMapGeometry.desert.tiles.filter(t=>t[6]==='板2枚').length"),2);
-// Every supplied rectangular terrain region is now drawn with upright native text;
+// Terrain rectangles are unobstructed; requested landmark artwork replaces their names;
 // the board coordinate size and default generator positions remain unchanged.
 for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','ormond','desert','saloon180']){
  frames.length=0;get('map').value=key;get('map').onchange();
  assert.equal(evaluate("genList().length"),7);
- assert(frames.some(f=>f.text.includes('｜板 ')),key+': text');
- assert(frames.some(f=>f.text.includes('板0〜1枚')||f.text.includes('板1枚')),key+': tile');
+ assert(frames.some(f=>f.text.includes(evaluate('referenceMaps[scene.map].name'))),key+': map title');
+ assert(!frames.some(f=>/岩場|木箱|板[0-9０-９]|板 0|板2枚|ランダム生成|廃棄物|貯水タンク|重機|土管|ジャングル/.test(f.text)),key+': no terrain text');
  assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));assert(!frames.some(f=>/^[a-zA-Z]{1,2}$/.test(f.text)),key+': coordinate axes hidden');for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)),key+': number '+n);
 }
+const targets={suffocation:2,bloodlodge:2,azarov:2,wreckers:2,wretched:2,ormond:2,desert:0,saloon180:0};
+for(const [key,expected] of Object.entries(targets)){
+ assert.equal(evaluate('cleanMapGeometry['+JSON.stringify(key)+'].tiles.filter(t=>landmarkKind(t[5])).length'),expected,key+' illustration count');
+}
+assert.equal(evaluate("landmarkKind('貯水タンク／丸太')"),'logs');
+assert.equal(evaluate("landmarkKind('重機／黄バス')"),'machine');
+assert.equal(evaluate("landmarkKind('土管')"),'pipe');
+// Instrument the actual rendering path, not only the metadata.
+evaluate("var renderedLandmarks=[];var originalLandmarkArt=landmarkArt;landmarkArt=function(kind,...args){if(kind)renderedLandmarks.push(kind);originalLandmarkArt(kind,...args)}");
+for(const [key,expected,kind] of [['coal',1,'logs'],['suffocation',2,'logs'],['bloodlodge',2,'machine'],['azarov',2,'machine'],['wreckers',2,'machine'],['wretched',2,'machine'],['ormond',2,'pipe'],['desert',0,null],['saloon180',0,null]]){
+ get('map').value=key;get('map').onchange();evaluate("renderedLandmarks=[];draw()");
+ assert.equal(evaluate('renderedLandmarks.length'),expected,key+': rendered landmarks');
+ assert(evaluate('renderedLandmarks.every(k=>k==='+JSON.stringify(kind)+')'),key+': rendered icon kind');
+}
+evaluate('landmarkArt=originalLandmarkArt');
+
 frames.length=0;get('map').value='coal';get('map').onchange();for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)));
+assert(!frames.some(f=>/岩場|木箱|板 0|貯水タンク|ジャングル/.test(f.text)));
+console.log('PASS: all schematic terrain labels removed; special landmark icon counts and kinds preserved.');
 const beforeStyle=evaluate('JSON.stringify(scene)');get('coalView').value='photo';frames.length=0;get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene)'),beforeStyle);assert.equal(evaluate('coalPhotoActive()'),true);for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)));
 board.getBoundingClientRect=()=>({left:0,top:0,width:740,height:900});const cp=evaluate('clockPosition(12)');const orig=evaluate('JSON.stringify(scene.objects)');board.listeners.pointerdown(ev(cp.x,cp.y));board.listeners.pointermove(ev(cp.x+60,cp.y+60));board.listeners.pointerup(ev(cp.x+60,cp.y+60));assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);get('undo').click();assert.equal(evaluate('clockPosition(12).x'),cp.x);get('redo').click();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);frames.length=0;evaluate('draw()');for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)));get('coalView').value='photo';get('coalView').onchange();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
 console.log('PASS: independent Coal Tower map style, 12 draggable clock markers, undo/redo, preserved board coordinates and hidden 0-hook meter.');
