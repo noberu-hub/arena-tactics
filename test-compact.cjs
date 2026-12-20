@@ -1,0 +1,115 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const html=fs.readFileSync('worker/page.html','utf8');
+class Element{
+ constructor(id=''){this.id=id;this.width=900;this.height=740;this.parentElement={classList:{toggle(){}},style:{setProperty(){}}};this.textContent='';this.value='';this.style={};this.dataset={};this.options=[];this.children=[];this.listeners={};this.classList={toggle(){},add(){},remove(){}};this.disabled=false;}
+ setAttribute(){} append(...o){this.children.push(...o)} replaceChildren(...children){this.options=children;this.children=children} addEventListener(e,fn){const before=this.listeners[e];this.listeners[e]=before?(...a)=>{before(...a);fn(...a)}:fn}
+ showModal(){this.open=true} close(){this.open=false;this.listeners.close?.()} click(){this.onclick?.()} focus(){document.activeElement=this} setPointerCapture(){} getBoundingClientRect(){return{left:0,top:0,width:this.width,height:this.height}}
+ getContext(){return ctx} toBlob(cb){cb({})}
+}
+const frames=[],imageDraws=[];let mat=[1,0,0,1,0,0],stack=[];
+const ctx=new Proxy({
+  measureText:t=>({width:t.length*8}),drawImage:(...args)=>imageDraws.push(args),
+  save:()=>stack.push([...mat]),restore:()=>{mat=stack.pop()},
+  translate:(x,y)=>{const [a,b,c,d,e,f]=mat;mat=[a,b,c,d,e+a*x+c*y,f+b*x+d*y]},
+  rotate:r=>{const [a,b,c,d,e,f]=mat,k=Math.cos(r),l=Math.sin(r);mat=[a*k+c*l,b*k+d*l,c*k-a*l,d*k-b*l,e,f]},
+  fillText:(text,x,y)=>{const [a,b,c,d,e,f]=mat;frames.push({text,x:a*x+c*y+e,y:b*x+d*y+f,angle:Math.atan2(b,a)})}
+},{get(o,k){return k in o?o[k]:()=>{}}});
+const elements={};for(const m of html.matchAll(/id="([^"]+)"/g))elements[m[1]]=new Element(m[1]);
+const progresses=[0,25,50,75,99,100].map(value=>Object.assign(new Element(),{dataset:{progress:String(value)}}));
+const tools=['select','pen','arrow','erase'].map(tool=>Object.assign(new Element(),{dataset:{tool}}));
+const document={activeElement:null,querySelectorAll:q=>q==='[data-progress]'?progresses:q==='[data-tool]'?tools:[],getElementById:id=>elements[id],createElement:()=>new Element()};
+const store={};const context=vm.createContext({document,window:{addEventListener(){}},localStorage:{setItem:(k,v)=>store[k]=v,getItem:k=>store[k]},Option:class{constructor(text,value){this.text=text;this.value=value}},Image:class{constructor(){this.complete=true;this.naturalWidth=1000}set src(s){this.data=s}},Math,Date,JSON,Number,performance,console,URL:{createObjectURL:()=>'',revokeObjectURL(){}},setTimeout:f=>f(),confirm:()=>true});
+vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);
+const evaluate=s=>vm.runInContext(s,context),get=id=>elements[id];
+
+const board=get('board'),ev=(x,y)=>({button:0,clientX:x,clientY:y,pointerId:1,shiftKey:false,preventDefault(){}});
+get('map').value='blank';get('map').onchange();board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
+const minis=get('survivorLayer').children;assert.equal(minis.length,4);assert(minis.every(x=>x.hidden));
+get('players').children[0].click();board.listeners.pointerdown(ev(170,180));board.listeners.pointerup(ev(170,180));
+assert(!minis[0].hidden);assert(minis[1].hidden);
+const m=minis[0],health=m.children[0],menu=m.children[1],g=m.children[2],hook=g.children[0],meter=g.children[1];
+assert.equal(health.textContent,'▽');assert(menu.hidden);health.onclick();assert(!menu.hidden);menu.children[1].onclick();assert(menu.hidden);
+assert.equal(evaluate('scene.survivorStates.s1.health'),'injured');
+assert(g.hidden);m.children[3].onclick();assert(!g.hidden);assert(meter.hidden);m.children[3].onclick();assert(g.hidden);m.children[3].onclick();assert(!g.hidden);assert.equal(hook.children.length,3);hook.onchange({target:{value:'1'}});assert(!meter.hidden);assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),100);assert.equal(Number(meter.value),100);meter.oninput({target:{value:43}});meter.onchange();
+assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);hook.onchange({target:{value:'2'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),100);assert.equal(Number(meter.value),100);hook.onchange({target:{value:'1'}});assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),100);meter.oninput({target:{value:43}});meter.onchange();
+assert(!g.hidden);m.children[3].onclick();assert(g.hidden);m.children[3].onclick();assert(!g.hidden);assert.equal(evaluate('scene.survivorStates.s1.hookRemaining'),43);assert.equal(g.className,'survivor-mini-gauge');assert(g.style.top.endsWith('px'));
+
+hook.onchange({target:{value:'0'}});assert(meter.hidden);assert(g.hidden);m.children[3].onclick();assert(meter.hidden);hook.onchange({target:{value:'1'}});assert(!meter.hidden);assert.equal(Number(meter.value),100);meter.oninput({target:{value:43}});meter.onchange();
+const old=m.style.left;board.listeners.pointerdown(ev(170,180));board.listeners.pointermove(ev(250,200));board.listeners.pointerup(ev(250,200));assert.notEqual(m.style.left,old);
+frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert(get('players').children.slice(0,4).every(b=>b.children.length===1&&b.children[0].className==='survivor-portrait'));assert(get('perkTeam').children.every(row=>row.children[0].children.length===1&&row.children[0].children[0].className==='survivor-portrait'));assert.equal(get('items').children.length,9);assert(get('items').children.every(b=>b.innerHTML.startsWith('<svg ')&&b.innerHTML.endsWith('</svg>')&&b.title&&!b.innerHTML.includes(b.title)));assert.equal(new Set(get('items').children.map(b=>b.innerHTML)).size,9);assert(get('items').children.every(b=>b.innerHTML.includes('viewBox="0 0 32 32"')));assert(evaluate("(itemShapes.gen.match(/<circle/g)||[]).length===2&&itemShapes.totem.includes('M18 12a6')&&itemShapes.hook.includes('M8 8v7')&&itemShapes.pallet.includes('#508c8b')&&itemShapes.hatch.includes('#090d12')&&itemShapes.chest.includes('#d6b56a')"));assert.equal(get('players').children[0].children[0].className,'survivor-portrait');
+frames.length=0;evaluate('draw(false)');assert(frames.some(f=>f.text==='吊1  43%'));
+assert(evaluate('sampleTween({from:{x:0,y:0},to:{x:100,y:50},start:0,end:100},50).x')===50);
+assert(evaluate('(()=>{const o=scene.objects.find(o=>o.type==="s1");remoteDisplay.set(o.id,{x:470,y:300});const v=visualObject(o);remoteDisplay.clear();return v.x===470&&o.x!==470})()'));
+assert(!html.includes('presenceTrail'));assert(!html.includes('t.trailTick'));
+console.log('PASS: only miniature arrow, explicit menu, hook 0–2, gauge slider, moves with marker, no on-map name, export, interpolated visual position without mutating board.');
+
+// Generator ring: clockwise from 0 to 100; reverse across top clamps, not wraps.
+// The marker stays at the same coordinates while its repair progress changes.
+evaluate("scene.objects=[{id:'dial-test',type:'gen',x:450,y:350,progress:0}];mode('select');draw()");
+assert.equal(evaluate('genMetersVisible'),false);frames.length=0;evaluate('draw()');assert(imageDraws.some(args=>args[0]===evaluate('generatorImage()')));assert(evaluate("decodeURIComponent(generatorImage().data.split(',')[1])===itemArt('gen')"));assert(!frames.some(f=>/^発\d+$/.test(f.text)));assert(!frames.some(f=>/^G\d+$/.test(f.text)));assert.equal(get('genSelect').options[0].text,'発電機1');assert(!frames.some(f=>/^\d+%$/.test(f.text)));assert.equal(evaluate('dialHit({x:450,y:330})'),null);
+get('genMeterToggle').click();assert.equal(evaluate('genMetersVisible'),true);assert.equal(get('genMeterToggle').textContent,'ON');frames.length=0;evaluate('draw()');assert(frames.some(f=>f.text==='0%'));
+board.listeners.pointerdown(ev(450,330));
+board.listeners.pointermove(ev(470,350));
+assert.equal(evaluate("genList()[0].progress"),25);
+board.listeners.pointermove(ev(450,370));
+assert.equal(evaluate("genList()[0].progress"),50);
+board.listeners.pointermove(ev(430,350));
+assert.equal(evaluate("genList()[0].progress"),75);
+board.listeners.pointermove(ev(450,330));
+assert.equal(evaluate("genList()[0].progress"),100);
+board.listeners.pointermove(ev(454,330));
+assert.equal(evaluate("genList()[0].progress"),100);
+board.listeners.pointerup(ev(454,330));
+assert.equal(evaluate("genList()[0].x"),450);
+assert.equal(evaluate("genList()[0].y"),350);
+assert.equal(get('genPercent').textContent,'100%');assert.equal(get('genSelect').options[0].text,'発電機1');frames.length=0;evaluate('draw()');assert(!frames.some(f=>/^G\d+$/.test(f.text)||f.text==='✓'));get('genMeterToggle').click();assert.equal(get('genMeterToggle').textContent,'OFF');frames.length=0;evaluate('draw()');assert(!frames.some(f=>f.text==='100%'));assert.equal(evaluate('genList()[0].progress'),100);get('genMeterToggle').click();
+get('undo').click();assert.equal(evaluate("genList()[0].progress"),0);
+board.listeners.pointerdown(ev(450,350));
+board.listeners.pointermove(ev(480,380));
+board.listeners.pointerup(ev(480,380));
+assert.equal(evaluate("genList()[0].x"),480);
+assert.equal(evaluate("genList()[0].progress"),0);
+assert.equal(evaluate("perkCatalog.find(p=>p[0]==='For the People')[1]"),'人々のために');
+assert(evaluate("perkCatalog.find(p=>p[0]==='For the People')[2].includes('80／70／60')"));
+assert.equal(evaluate("cleanMapGeometry.desert.tiles.filter(t=>t[6]==='板2枚').length"),2);
+// Every supplied rectangular terrain region is now drawn with upright native text;
+// the board coordinate size and default generator positions remain unchanged.
+for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','ormond','desert','saloon180']){
+ frames.length=0;get('map').value=key;get('map').onchange();
+ assert.equal(evaluate("genList().length"),7);
+ assert(frames.some(f=>f.text.includes('｜板 ')),key+': text');
+ assert(frames.some(f=>f.text.includes('板0〜1枚')||f.text.includes('板1枚')),key+': tile');
+ assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)),key+': coordinate axes hidden');
+}
+frames.length=0;get('map').value='coal';get('map').onchange();assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)));
+const beforeStyle=evaluate('JSON.stringify(scene)');get('coalView').value='photo';frames.length=0;get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene)'),beforeStyle);assert.equal(evaluate('coalPhotoActive()'),true);for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)));
+board.getBoundingClientRect=()=>({left:0,top:0,width:740,height:900});const cp=evaluate('clockPosition(12)');const orig=evaluate('JSON.stringify(scene.objects)');board.listeners.pointerdown(ev(cp.x,cp.y));board.listeners.pointermove(ev(cp.x+60,cp.y+60));board.listeners.pointerup(ev(cp.x+60,cp.y+60));assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);get('undo').click();assert.equal(evaluate('clockPosition(12).x'),cp.x);get('redo').click();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);frames.length=0;evaluate('draw()');assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)));get('coalView').value='photo';get('coalView').onchange();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
+console.log('PASS: independent Coal Tower map style, 12 draggable clock markers, undo/redo, preserved board coordinates and hidden 0-hook meter.');
+
+assert.equal(evaluate('survivorKeys.map(k=>defs[k][0]).join(",")'),'サバイバー1,サバイバー2,サバイバー3,サバイバー4');
+assert.equal(evaluate('survivorKeys.map(k=>survivorPortraits[k].assetFile).length'),4);
+console.log('PASS: survivor portraits, progress meter toggle (default OFF), hidden map coordinate labels.');
+console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, corrected For the People, map vector labels, original desert two-pallet tiles.');
+
+// Named saves: preserve the legacy slot, independently snapshot complete boards,
+// reject duplicate names, restore/undo, overwrite, rename and delete safely.
+evaluate("scene.map='blank';scene.objects=[{id:'legacy',type:'gen',x:120,y:140,progress:5}];scene.lines=[];localStorage.setItem(legacyPlanKey,JSON.stringify(snapshot()))");
+get('save').click();assert(get('planDialog').open);assert.equal(evaluate('getSavedPlans().length'),1);
+assert.equal(evaluate('getSavedPlans()[0].name'),'以前の保存作戦');
+assert(store['nobel-tactics-v1']);
+evaluate("scene.objects[0].progress=25;scene.survivorStates.s1.health='injured'");
+get('planName').value='初動作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),2);
+const aID=evaluate("getSavedPlans().find(p=>p.name==='初動作戦').id");
+evaluate("scene.objects[0].progress=80;scene.survivorStates.s1.health='down'");
+get('planName').value='初動作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),2);
+get('planName').value='終盤作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),3);
+evaluate("activePlanId="+JSON.stringify(aID));get('planLoad').click();
+assert(!get('planDialog').open);assert.equal(evaluate('scene.objects[0].progress'),25);assert.equal(evaluate('scene.survivorStates.s1.health'),'injured');
+get('undo').click();assert.equal(evaluate('scene.objects[0].progress'),80);
+get('load').click();evaluate("activePlanId="+JSON.stringify(aID));get('planOverwrite').click();
+assert.equal(evaluate("getSavedPlans().find(p=>p.id===activePlanId).state.objects[0].progress"),80);
+get('planName').value='新しい名前';get('planRename').click();assert.equal(evaluate("getSavedPlans().find(p=>p.id===activePlanId).name"),'新しい名前');
+get('planDelete').click();assert.equal(evaluate('getSavedPlans().length'),2);
+evaluate("activePlanId='legacy-v1'");get('planDelete').click();assert.equal(evaluate('getSavedPlans().length'),1);assert(!evaluate("getSavedPlans().some(p=>p.id==='legacy-v1')"));
+get('planClose').click();get('load').click();assert.equal(evaluate('getSavedPlans().length'),1);
+console.log('PASS: named plan save/load, legacy migration, independent snapshots, duplicate prevention, undo, overwrite, rename, delete, reopen.');
