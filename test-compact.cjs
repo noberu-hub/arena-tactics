@@ -92,8 +92,13 @@ assert.equal(evaluate("landmarkKind('土管')"),'pipe');
 evaluate("var renderedLandmarks=[];var originalLandmarkArt=landmarkArt;landmarkArt=function(kind,...args){if(kind)renderedLandmarks.push(kind);originalLandmarkArt(kind,...args)}");
 for(const [key,expected,kind] of [['coal',1,'logs'],['suffocation',2,'logs'],['bloodlodge',2,'machine'],['azarov',2,'machine'],['wreckers',2,'machine'],['wretched',2,'machine'],['ormond',2,'pipe'],['desert',0,null],['saloon180',0,null]]){
  get('map').value=key;get('map').onchange();evaluate("renderedLandmarks=[];draw()");
- assert.equal(evaluate('renderedLandmarks.length'),expected,key+': rendered landmarks');
- assert(evaluate('renderedLandmarks.every(k=>k==='+JSON.stringify(kind)+')'),key+': rendered icon kind');
+ assert.equal(evaluate("renderedLandmarks.filter(k=>k==='shack').length"),1,key+': illustrated shack');
+ assert.equal(evaluate("renderedLandmarks.filter(k=>k!=='shack').length"),expected,key+': rendered landmarks');
+ assert(evaluate("renderedLandmarks.filter(k=>k!=='shack').every(k=>k==="+JSON.stringify(kind)+')'),key+': rendered icon kind');
+ frames.length=0;imageDraws.length=0;evaluate('draw(false)');
+ assert(!frames.some(f=>f.text==='小屋'),key+': no shack text in diagram');
+ assert(imageDraws.some(args=>args[0]===evaluate("landmarkRasterImage('shack')")),key+': original shack raster painted');
+ if(key==='ormond')assert.equal(imageDraws.filter(args=>args[0]===evaluate("landmarkRasterImage('pipe')")).length,2,key+': both pipe stacks painted');
 }
 evaluate('landmarkArt=originalLandmarkArt');
 
