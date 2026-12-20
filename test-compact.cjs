@@ -117,6 +117,25 @@ for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','sal
  if(!get('coalView').hidden){get('coalView').value='photo';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene)'),saved,key+' unchanged photo switch');frames.length=0;evaluate('draw(false)');for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)),key+' PNG number');get('coalView').value='diagram';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene)'),saved);}
  get('undo').click();assert(Math.abs(evaluate('clockPosition(12).x')-p.x)<1);get('redo').click();assert(Math.abs(evaluate('clockPosition(12).x')-p.x-dx)<1);
 }
+// All rotated photos retain label centres and render upright, including titles and legends.
+const rotatedPhotoLabels={suffocation:['Mid'],bloodlodge:['Top Mid','Mid','Bot Mid'],azarov:['Top Mid','Mid','Bottom Mid'],wreckers:['Top Mid','Bot Mid'],wretched:['Right Mid','Left Mid']};
+for(const [key,names] of Object.entries(rotatedPhotoLabels)){
+ get('map').value=key;get('map').onchange();
+ const before=evaluate('JSON.stringify(scene)');frames.length=0;
+ evaluate('drawAdditionalPhoto(scene.map,new Image(),photoMaps[scene.map])');
+ const layout=evaluate('photoText[scene.map]');assert.equal(layout.labels.length,names.length);
+ for(const [name,x0,y0,x1,y1] of layout.labels){
+  const point=evaluate(`mapPhotoPoint(scene.map,${(x0+x1)/2},${(y0+y1)/2})`);
+  assert(names.includes(name));const hits=frames.filter(f=>f.text===name);
+  assert.equal(hits.length,1,key+' '+name);assert(Math.abs(hits[0].angle)<1e-6,key+' upright');
+  assert(Math.abs(hits[0].x-point.x)<1e-6&&Math.abs(hits[0].y-point.y)<1e-6,key+' centre');
+ }
+ for(const text of [`${layout.title} • ${layout.area} sqT`,...layout.legend.map(l=>l[0])]){
+  const hits=frames.filter(f=>f.text===text);assert.equal(hits.length,1,key+' '+text);assert(Math.abs(hits[0].angle)<1e-6);
+ }
+ assert.equal(evaluate('JSON.stringify(scene)'),before,key+' no changes to scene');
+}
+console.log('PASS: rotated photo labels, source title/area and legends rendered horizontally; scene unchanged.');
 get('map').value='blank';get('map').onchange();assert(!evaluate('clockSupported()'));assert(get('coalView').hidden);assert.equal(evaluate('scene.coalClock'),undefined);
 board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
 console.log('PASS: 7 photo map selectors (including Coal Tower), all 9 schematic maps have 12 draggable shared labels; view independence, undo, PNG, no labels on blank map.');
