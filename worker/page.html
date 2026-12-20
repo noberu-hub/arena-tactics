@@ -474,6 +474,16 @@ const coalPhoto={"assetFile":"maps/coal-photo.webp","src":""};
 
 const photoMaps={"suffocation":{"assetFile":"maps/suffocation-photo.webp","src":"","sourceWidth":1365,"sourceHeight":2048,"field":[114,114,1252,1934],"target":[52.727,81.818,981.818,632.727],"rotation":-90,"badges":[[1144,225,26,45,"auto"],[1137,680,30,45,"auto"],[1142,1138,30,44,"auto"],[1140,1382,34,45,"auto"],[1130,1822,30,44,"auto"],[682,1828,32,45,"auto"],[221,1818,31,44,"auto"],[228,1478,32,45,"auto"],[222,1148,32,44,"auto"],[233,904,41,45,"auto"],[221,241,33,45,"auto"],[688,244,38,44,"auto"]],"nudges":{"3":[0,-45],"5":[0,-45],"7":[0,45],"11":[0,45]}},"bloodlodge":{"assetFile":"maps/bloodlodge-photo.webp","src":"","sourceWidth":1792,"sourceHeight":2048,"field":[128,128,1664,1920],"target":[61.602,90.395,977.413,875.184],"rotation":-90,"badges":[[1282,252,28,50,"auto"],[1530,634,33,50,"auto"],[1538,1014,34,50,"auto"],[1540,1416,37,50,"auto"],[1274,1782,34,50,"auto"],[897,1792,35,50,"auto"],[386,1782,34,50,"auto"],[258,1394,35,50,"auto"],[260,1024,35,50,"auto"],[252,642,46,50,"auto"],[640,507,36,50,"auto"],[890,248,42,50,"auto"]],"nudges":{"5":[43,0]}},"azarov":{"assetFile":"maps/azarov-photo.webp","src":"","sourceWidth":1433,"sourceHeight":2048,"field":[103,103,1330,1945],"target":[48.0,73.621,980.8,684.993],"rotation":-90,"badges":[[1025,212,24,40,"auto"],[1032,620,28,40,"auto"],[926,1014,28,58,"v"],[1232,1234,30,40,"auto"],[1033,1635,28,41,"auto"],[716,1849,32,41,"h"],[410,1836,28,40,"auto"],[410,1434,29,40,"auto"],[512,1032,29,58,"v"],[196,814,38,41,"auto"],[398,398,30,40,"auto"],[715,200,34,40,"auto"]],"nudges":{"7":[42,0],"8":[0,23],"10":[0,35]}},"wreckers":{"assetFile":"maps/wreckers-photo.webp","src":"","sourceWidth":1592,"sourceHeight":2048,"field":[114,114,1480,1934],"target":[54.348,83.381,978.261,775.81],"rotation":-90,"badges":[[1139,462,26,44,"auto"],[1359,698,30,44,"auto"],[1369,1010,30,44,"auto"],[1362,1362,34,44,"auto"],[907,1369,30,45,"auto"],[800,1830,32,45,"auto"],[461,1576,31,45,"auto"],[228,1365,32,45,"auto"],[230,1017,32,45,"auto"],[221,460,41,45,"auto"],[563,452,33,44,"auto"],[792,229,38,45,"auto"]],"nudges":{"2":[0,-45]}},"wretched":{"assetFile":"maps/wretched-photo.webp","src":"","sourceWidth":2048,"sourceHeight":2048,"field":[128,128,1920,1920],"target":[61.148,90.73,909.33,970.414],"rotation":90,"badges":[[1542,517,28,50,"auto"],[1794,765,34,50,"auto"],[1796,1139,34,50,"auto"],[1787,1525,37,50,"auto"],[1530,1785,34,50,"auto"],[1155,1797,35,50,"auto"],[772,1777,34,50,"auto"],[509,1531,35,50,"auto"],[251,1149,35,50,"auto"],[246,769,46,50,"auto"],[772,255,36,50,"auto"],[1170,257,43,49,"h"]],"nudges":{"2":[0,46],"4":[0,44],"7":[-40,0]}},"saloon180":{"assetFile":"maps/saloon180-photo.webp","src":"","sourceWidth":1792,"sourceHeight":1792,"field":[128,128,1664,1664],"target":[441.588,120.803,1329.647,948.102],"rotation":0,"badges":[[1534,269,28,50,"auto"],[1536,641,34,50,"auto"],[1540,905,34,50,"auto"],[1539,1153,37,50,"auto"],[1544,1523,34,50,"auto"],[1151,1533,35,50,"v"],[770,1527,34,50,"auto"],[269,1523,35,50,"auto"],[257,917,35,50,"auto"],[514,513,46,50,"auto"],[770,245,36,50,"auto"],[1152,257,42,50,"v"]],"nudges":{"3":[40,0]}}};
 
+// Photo text is a separate, upright overlay, not part of the rotated terrain.
+// Coordinates are in the supplied source photo; object and clock positions are unchanged.
+const photoText={
+ suffocation:{title:'Suffocation Pit 1',area:160,labels:[['Mid',617,1087,733,1173]],outer:[[54,68,457,158],[1128,66,1328,157],[122,1946,654,2047]],walls:[['h',460,99,124,54,457],['v',102,127,160,126,158]],legend:[['Wood Pile or Water Tower',125,1948,220,2047]]},
+ bloodlodge:{title:'Blood Lodge',area:156,labels:[['Top Mid',909,601,1148,699],['Mid',700,977,831,1074],['Bot Mid',909,1360,1148,1459]],outer:[[64,74,416,176],[1540,76,1753,179],[140,204,578,312]],walls:[['h',1400,113,143,1540,1665],['v',1648,1679,182,138,179]],legend:[['Bus, Truck, or Crane',145,209,244,309]]},
+ azarov:{title:"Azarov's Resting Place",area:176,labels:[['Top Mid',615,668,805,744],['Mid',665,984,772,1063],['Bottom Mid',584,1482,850,1558]],outer:[[45,68,542,152],[1223,65,1396,147],[111,1954,500,2047]],walls:[['h',550,89,119,306,542],['v',293,321,154,103,152]],legend:[['Truck, Bus, or Crane',115,1956,196,2045]]},
+ wreckers:{title:"Wrecker's Yard",area:144,labels:[['Top Mid',690,746,902,834],['Bot Mid',688,1205,898,1293]],outer:[[52,74,435,163],[1335,70,1535,162],[1091,1603,1530,1700],[1091,1722,1406,1814]],walls:[],legend:[['Truck, Bus, or Crane',1094,1606,1189,1699],['Car Pile',1094,1725,1190,1812]]},
+ wretched:{title:'Wretched Shop',area:164,labels:[['Right Mid',1147,726,1431,824],['Left Mid',655,1226,898,1326]],outer:[[49,81,477,181],[1768,79,1941,179],[140,1803,593,1905]],walls:[['h',480,112,145,384,477],['v',370,399,183,128,181]],legend:[['Truck, Bus, or Crane',142,1805,244,1903]]}
+};
+
 const coalFrame={x:77.35-128*(586/1280),y:69.6-128*(761.6/1792),sx:586/1280,sy:761.6/1792};
 const coalPrintedNumbers=[
  [1276,274,30,50],[1283,643,35,50],[1278,899,35,50],[1270,1160,37,51],
@@ -539,14 +549,63 @@ $('coalView').onchange=()=>{
  try{localStorage.setItem('arena-coal-view-v1',coalStyle)}catch{}
  draw();status(coalStyle==='photo'?(mapPhotoSpec()?.src?'写真マップ：選択・移動モードで番号もドラッグできます。':'画像未設定：番号付き概略図を表示しています。'):'概略図：選択・移動モードで番号もドラッグできます。');
 };
-// Remove only the old printed badges from a separate rendering canvas.
+// Use neighbouring wall texture only inside a removed title box so the map
+// perimeter remains visible where the printed title covered it.
+function cleanPhotoMargins(ctx,im,p,layout){
+ if(!layout)return;
+ const sample=ctx.getImageData(5,5,1,1)?.data;
+ ctx.fillStyle=sample?`rgb(${sample[0]},${sample[1]},${sample[2]})`:'#e0e0e0';
+ for(const [x0,y0,x1,y1] of layout.outer)ctx.fillRect(x0,y0,x1-x0,y1-y0);
+ for(const patch of layout.walls){
+  const [axis,a,b,c,d,e]=patch;
+  if(axis==='h'){
+   const height=c-b;
+   for(let x=d;x<e;x+=24){const width=Math.min(24,e-x);ctx.drawImage(im,a,b,width,height,x,b,width,height)}
+  }else{
+   const width=b-a;
+   for(let y=d;y<e;y+=24){const height=Math.min(24,e-y);ctx.drawImage(im,a,c,width,height,a,y,width,height)}
+  }
+ }
+}
+function drawUprightPhotoText(key,im,layout,w,h,left){
+ if(!layout)return;
+ // These labels keep the transformed centres of the original source labels.
+ // Draw after restoring the terrain transform; never rotate the glyphs.
+ for(const [name,x0,y0,x1,y1] of layout.labels){
+  const {x,y}=mapPhotoPoint(key,(x0+x1)/2,(y0+y1)/2);
+  const size=21;
+  g.save();g.font=`600 ${size}px system-ui, sans-serif`;
+  const bw=g.measureText(name).width+20,bh=31;
+  g.beginPath();g.roundRect(x-bw/2,y-bh/2,bw,bh,14);
+  g.fillStyle='#fff';g.fill();g.strokeStyle='#15191d';g.lineWidth=2.5;g.stroke();
+  label(name,x,y,size,'#17191c');g.restore();
+ }
+ // The former margin titles and legends are laid out horizontally in their
+ // own header/footer instead of being left sideways on the playing field.
+ label(`${layout.title} • ${layout.area} sqT`,left+(w-left)/2,37,14,'#aebac9');
+ g.save();g.font='600 15px system-ui, sans-serif';
+ const widths=layout.legend.map(([name])=>24+7+g.measureText(name).width);
+ let x=left+(w-left-widths.reduce((sum,n)=>sum+n,0)-20*(widths.length-1))/2;
+ const y=h-12;
+ rect(left,h-24,w-left,24,'#20252e');
+ layout.legend.forEach(([name,sx,sy,ex,ey],i)=>{
+  const scale=Math.min(22/(ex-sx),22/(ey-sy)),iw=(ex-sx)*scale,ih=(ey-sy)*scale;
+  g.drawImage(im,sx,sy,ex-sx,ey-sy,x+12-iw/2,y-ih/2,iw,ih);
+  label(name,x+31+(widths[i]-31)/2,y,15,'#e7edf4');x+=widths[i]+20;
+ });
+ g.restore();
+}
+
+// Remove old printed badges from a separate rendering canvas.
 // Neighbouring pixel rows and columns reconstruct the lines and preserve
 // the supplied source image (including the thicker walls and street shading).
 function cleanedPhoto(key,im,p){
  if(photoCleanLayers[key])return photoCleanLayers[key];
  const layer=document.createElement('canvas');layer.width=p.sourceWidth;layer.height=p.sourceHeight;
  const ctx=layer.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,p.sourceWidth,p.sourceHeight);
- for(const [cx,cy,rx,ry,axis] of p.badges){
+ const layout=photoText[key];
+ const extraBadges=(layout?.labels||[]).map(([,x0,y0,x1,y1])=>{const cx=Math.round((x0+x1)/2),cy=Math.round((y0+y1)/2);return [cx,cy,Math.max(cx-x0,x1-cx),Math.max(cy-y0,y1-cy),'auto']});
+ for(const [cx,cy,rx,ry,axis] of [...p.badges,...extraBadges]){
   const x=cx-rx,y=cy-ry,w=rx*2+1,h=ry*2+1;
   const frame=ctx.getImageData(x-2,y-2,w+4,h+4);
   if(!frame?.data)continue;
@@ -566,6 +625,7 @@ function cleanedPhoto(key,im,p){
   }
   ctx.putImageData(out,x,y);
  }
+ cleanPhotoMargins(ctx,im,p,layout);
  photoCleanLayers[key]=layer;return layer;
 }
 function drawAdditionalPhoto(key,im,p){
@@ -583,7 +643,8 @@ function drawAdditionalPhoto(key,im,p){
   g.translate(r,t);g.scale((r-l)/hh,(b-t)/ww);g.rotate(Math.PI/2);g.translate(-x0,-y0);
  }else{g.translate(l,t);g.scale((r-l)/ww,(b-t)/hh);g.translate(-x0,-y0)}
  g.drawImage(layer,0,0);g.restore();
- label(referenceMaps[key].name+'｜板 '+referenceMaps[key].pallets,left+(w-left)/2,22,17,'#e7edf4');
+ label(referenceMaps[key].name+'｜板 '+referenceMaps[key].pallets,left+(w-left)/2,photoText[key]?15:22,17,'#e7edf4');
+ drawUprightPhotoText(key,im,photoText[key],w,h,left);
  if(key==='saloon180')drawSaloonInset();
 }
 function drawCoalPhoto(){
