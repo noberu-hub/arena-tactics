@@ -79,12 +79,30 @@ for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','orm
  assert.equal(evaluate("genList().length"),7);
  assert(frames.some(f=>f.text.includes('｜板 ')),key+': text');
  assert(frames.some(f=>f.text.includes('板0〜1枚')||f.text.includes('板1枚')),key+': tile');
- assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)),key+': coordinate axes hidden');
+ assert(evaluate("cleanMapGeometry[scene.map].outline.length>=4"));assert(!frames.some(f=>/^[a-zA-Z]{1,2}$/.test(f.text)),key+': coordinate axes hidden');for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)),key+': number '+n);
 }
-frames.length=0;get('map').value='coal';get('map').onchange();assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)));
+frames.length=0;get('map').value='coal';get('map').onchange();for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)));
 const beforeStyle=evaluate('JSON.stringify(scene)');get('coalView').value='photo';frames.length=0;get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene)'),beforeStyle);assert.equal(evaluate('coalPhotoActive()'),true);for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)));
-board.getBoundingClientRect=()=>({left:0,top:0,width:740,height:900});const cp=evaluate('clockPosition(12)');const orig=evaluate('JSON.stringify(scene.objects)');board.listeners.pointerdown(ev(cp.x,cp.y));board.listeners.pointermove(ev(cp.x+60,cp.y+60));board.listeners.pointerup(ev(cp.x+60,cp.y+60));assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);get('undo').click();assert.equal(evaluate('clockPosition(12).x'),cp.x);get('redo').click();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);frames.length=0;evaluate('draw()');assert(!frames.some(f=>/^(?:[a-zA-Z]{1,2}|\d{1,2})$/.test(f.text)));get('coalView').value='photo';get('coalView').onchange();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
+board.getBoundingClientRect=()=>({left:0,top:0,width:740,height:900});const cp=evaluate('clockPosition(12)');const orig=evaluate('JSON.stringify(scene.objects)');board.listeners.pointerdown(ev(cp.x,cp.y));board.listeners.pointermove(ev(cp.x+60,cp.y+60));board.listeners.pointerup(ev(cp.x+60,cp.y+60));assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);get('undo').click();assert.equal(evaluate('clockPosition(12).x'),cp.x);get('redo').click();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene.objects)'),orig);frames.length=0;evaluate('draw()');for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)));get('coalView').value='photo';get('coalView').onchange();assert(Math.abs(evaluate('clockPosition(12).x')-cp.x-60)<1);get('coalView').value='diagram';get('coalView').onchange();board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
 console.log('PASS: independent Coal Tower map style, 12 draggable clock markers, undo/redo, preserved board coordinates and hidden 0-hook meter.');
+for(const key of ['suffocation','bloodlodge','azarov','wreckers','wretched','saloon180','ormond','desert']){
+ get('map').value=key;get('map').onchange();const [w,h]=evaluate('boardSize()');board.getBoundingClientRect=()=>({left:0,top:0,width:w,height:h});
+ assert.equal(get('coalView').hidden,['ormond','desert'].includes(key),key+' picker');
+ const p=evaluate('clockPosition(12)'),objects=evaluate('JSON.stringify(scene.objects)');
+ assert(evaluate('clockHit(clockPosition(12))')===12,key+' hit');
+ // Use the visible part of marker 12; move it inward.
+ const dx=p.x>w/2?-22:22,dy=p.y>h/2?-22:22;
+ board.listeners.pointerdown(ev(p.x,p.y));assert(evaluate('coalClockDrag?.n')===12,key+' drag');
+ board.listeners.pointermove(ev(p.x+dx,p.y+dy));board.listeners.pointerup(ev(p.x+dx,p.y+dy));
+ assert(Math.abs(evaluate('clockPosition(12).x')-p.x-dx)<1,key+' moved');
+ const saved=evaluate('JSON.stringify(scene)');assert.equal(evaluate('JSON.stringify(scene.objects)'),objects);
+ if(!get('coalView').hidden){get('coalView').value='photo';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene)'),saved,key+' unchanged photo switch');frames.length=0;evaluate('draw(false)');for(let n=1;n<=12;n++)assert(frames.some(f=>f.text===String(n)),key+' PNG number');get('coalView').value='diagram';get('coalView').onchange();assert.equal(evaluate('JSON.stringify(scene)'),saved);}
+ get('undo').click();assert(Math.abs(evaluate('clockPosition(12).x')-p.x)<1);get('redo').click();assert(Math.abs(evaluate('clockPosition(12).x')-p.x-dx)<1);
+}
+get('map').value='blank';get('map').onchange();assert(!evaluate('clockSupported()'));assert(get('coalView').hidden);assert.equal(evaluate('scene.coalClock'),undefined);
+board.getBoundingClientRect=()=>({left:0,top:0,width:900,height:740});
+console.log('PASS: 7 photo map selectors (including Coal Tower), all 9 schematic maps have 12 draggable shared labels; view independence, undo, PNG, no labels on blank map.');
+
 
 assert.equal(evaluate('survivorKeys.map(k=>defs[k][0]).join(",")'),'サバイバー1,サバイバー2,サバイバー3,サバイバー4');
 assert.equal(evaluate('survivorKeys.map(k=>survivorPortraits[k].assetFile).length'),4);

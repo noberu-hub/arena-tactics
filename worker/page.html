@@ -287,7 +287,7 @@ header button,header select{padding:8px 11px}
 #genMeterToggle{padding:4px 7px;min-width:47px;font-size:11px;font-weight:700;color:#b8c4d3}
 #genMeterToggle[aria-pressed="true"]{color:#9fe9cb;background:#183e35;border-color:#528e78}
 </style></head><body>
-<header><div><h1>Arena TACTICS</h1><small>Dead by Daylight 非公式作戦盤</small></div><div class="match-selects"><select id="killerSelect" aria-label="対戦キラー"><option value="">キラーを選択</option><option value="Nurse">ナース</option><option value="Blight">ブライト</option><option value="Hillbilly">ヒルビリー</option><option value="Dark-Lord">ドラキュラ（ダークロード）</option><option value="Ghoul">グール</option><option value="Spirit">スピリット</option><option value="Oni">鬼</option><option value="Mastermind">ウェスカー（マスターマインド）</option><option value="Nightmare">ナイトメア</option><option value="Clown">クラウン</option><option value="Demogorgon">デモゴルゴン</option><option value="Cenobite">セノバイト</option><option value="Unknown">アンノウン</option><option value="Doctor">ドクター</option><option value="Wraith">レイス</option></select><select id="map" aria-label="マップ"><option value="coal">コールタワー（時計回り90°）</option><option value="suffocation">サファケーション・ピット</option><option value="bloodlodge">ブラッドロッジ</option><option value="azarov">アザロフの休憩所</option><option value="wreckers">レッカーズヤード</option><option value="wretched">レッチドショップ</option><option value="ormond">オーモンド湖採掘場</option><option value="desert">死の砂漠（180°回転）</option><option value="saloon180">死んだ犬の酒場（1階・2階）</option><option value="blank">空白マップ</option></select><select id="coalView" aria-label="コールタワーの表示形式" title="自分の画面だけ表示形式を切り替え"><option value="diagram">概略図</option><option value="photo">写真マップ</option></select></div><div class="spacer"></div><button id="roomButton">共同編集</button><button id="save">作戦保存</button><button id="load">読込</button><button id="export" class="primary">PNG出力</button></header>
+<header><div><h1>Arena TACTICS</h1><small>Dead by Daylight 非公式作戦盤</small></div><div class="match-selects"><select id="killerSelect" aria-label="対戦キラー"><option value="">キラーを選択</option><option value="Nurse">ナース</option><option value="Blight">ブライト</option><option value="Hillbilly">ヒルビリー</option><option value="Dark-Lord">ドラキュラ（ダークロード）</option><option value="Ghoul">グール</option><option value="Spirit">スピリット</option><option value="Oni">鬼</option><option value="Mastermind">ウェスカー（マスターマインド）</option><option value="Nightmare">ナイトメア</option><option value="Clown">クラウン</option><option value="Demogorgon">デモゴルゴン</option><option value="Cenobite">セノバイト</option><option value="Unknown">アンノウン</option><option value="Doctor">ドクター</option><option value="Wraith">レイス</option></select><select id="map" aria-label="マップ"><option value="coal">コールタワー（時計回り90°）</option><option value="suffocation">サファケーション・ピット</option><option value="bloodlodge">ブラッドロッジ</option><option value="azarov">アザロフの休憩所</option><option value="wreckers">レッカーズヤード</option><option value="wretched">レッチドショップ</option><option value="ormond">オーモンド湖採掘場</option><option value="desert">死の砂漠（180°回転）</option><option value="saloon180">死んだ犬の酒場（1階・2階）</option><option value="blank">空白マップ</option></select><select id="coalView" aria-label="マップの表示形式" title="自分の画面だけ表示形式を切り替え"><option value="diagram">概略図</option><option value="photo">写真マップ</option></select></div><div class="spacer"></div><button id="roomButton">共同編集</button><button id="save">作戦保存</button><button id="load">読込</button><button id="export" class="primary">PNG出力</button></header>
 <div class="toolbar"><button data-tool="select" class="active">↖ 選択・移動</button><button data-tool="pen">✎ ペン</button><button data-tool="arrow">➚ 矢印</button><button data-tool="erase">消しゴム</button><div class="sep"></div><div class="swatches" id="colors" aria-label="描画色"></div><select id="width" aria-label="線の太さ"><option value="3">細</option><option value="5" selected>中</option><option value="9">太</option></select><div class="sep"></div><button id="undo" title="Ctrl+Z">↶ 戻す</button><button id="redo" title="Ctrl+Y">↷ やり直す</button><button id="del" title="選択したアイコンを削除（Deleteキー）">選択した駒を削除</button><button id="clear">全消去</button></div>
 <div class="layout"><aside class="leftbar" aria-label="配置アイコン"><h2>プレイヤー</h2><div class="palette" id="players"></div><section class="gen-panel" aria-label="発電機管理"><div class="gen-count"><h2>発電機の設置数</h2><div class="gen-controls"><button id="genMinus" aria-label="発電機を1台減らす">−</button><input id="genCount" type="number" min="0" max="30" step="1" aria-label="発電機の台数"><button id="genPlus" aria-label="発電機を1台増やす">＋</button><button id="genSeven">7台</button></div><div class="gen-summary" id="genSummary" aria-live="polite"></div></div><div><div class="gen-edit-top"><div class="gen-heading"><h2>修理進捗</h2><button id="genMeterToggle" type="button" aria-pressed="false" aria-label="マップ上の発電機メーター表示" title="マップ上の発電機メーター表示を切り替え">OFF</button></div><select id="genSelect" aria-label="編集する発電機"></select></div><div class="gen-progress-row"><input type="range" id="genProgress" min="0" max="100" step="1" aria-label="修理進捗（パーセント）"><output id="genPercent" for="genProgress">—</output></div><div class="gen-shortcuts"><button data-progress="0">0%</button><button data-progress="25">25%</button><button data-progress="50">50%</button><button data-progress="75">75%</button><button data-progress="99">99%</button><button data-progress="100">100%</button></div></div></section><h2>マップアイテム</h2><div class="palette" id="items"></div><h2>カスタムマップ</h2><button id="import" style="width:100%">背景画像を追加</button><input class="file" id="image" type="file" accept="image/*"><div class="selectedInfo" id="info">アイコンを選んでマップをクリック → そのままドラッグで移動できます。</div></aside><main class="work"><div class="board-help"><span>中央ドラッグで移動</span><span>修理進捗をONにすると外周で調整</span><span>右上の▽で状態・左下の▽でフック</span><span>右クリックで削除</span><span>Ctrl+Zで元に戻す</span><strong id="selectionLabel">選択なし</strong></div><div class="mapstage"><div class="mapframe"><canvas id="board" width="900" height="740" tabindex="0" aria-label="DBD作戦盤。中央ドラッグで駒の移動、修理進捗をONにして発電機の外周で進捗調整、右クリックまたはDeleteで削除"></canvas><div id="survivorLayer" class="survivor-layer" aria-label="配置済みサバイバーの状態"></div><div id="presenceLayer" class="presence-layer" aria-hidden="true"></div></div></div><div class="legend" id="coalLegend"><span><i style="background:#9a83be"></i>固有建築</span><span><i style="background:#c17d9f"></i>小屋</span><span><i style="background:#4b8bc1"></i>ランダムエリア</span><span><i style="background:#4a9d70"></i>ジャングル</span><span><i style="background:#73d7bb"></i>発電機</span></div></main><aside class="rightbar" aria-label="パーク管理"><section class="perk-panel" aria-label="サバイバーのパーク"><h2>サバイバーのパーク</h2><div id="killerMapInfo" class="perk-map-info"></div><div id="killerLoadout" class="killer-loadout"></div><div class="perk-rule" id="perkRule"></div><div id="perkTeam" class="perk-team"></div><p class="perk-note">＋で選択・変更／右クリックで解除／アイコンにカーソルを合わせると効果を表示</p><div id="perkSideDetail" class="perk-side-detail" aria-live="polite">パークの効果がここに表示されます。</div></section><div class="status-panel"><div class="status" id="status">コールタワー：発電機7台を仮配置しました。ドラッグで位置を調整できます。</div></div><details class="help-details"><summary>操作・マップについて</summary><div class="note">配置：左のアイコンを選んでマップをクリック（Shiftで連続配置） ／ 移動：アイコンを左ドラッグ ／ 削除：アイコンを右クリック、または選択してDeleteキー。ペン・矢印・消しゴムは上のツールから選択。<br>発電機はクリックして選択するか、左側の一覧から選んで修理進捗を変更できます。台数を減らすと最後に追加した発電機から削除します。<br>追加マップは提供された参考図です。初期発電機位置は練習用の仮配置です。実際の生成位置や向きは異なります。マップ上のサバイバーの横にある小さな欄で、健康状態・フック段階・フックゲージ進捗を編集できます。マップ切替後も状態は保持されます。作戦保存はこのブラウザ内の1枠です。</div></details></aside></div>
 <dialog id="planDialog" class="plan-dialog" aria-labelledby="planTitle">
@@ -472,6 +472,8 @@ const progressOf=o=>Math.min(100,Math.max(0,Math.round(Number(o?.progress)||0)))
 const genId=()=>Date.now()+'-'+Math.random();
 const coalPhoto={"assetFile":"maps/coal-photo.webp","src":""};
 
+const photoMaps={"suffocation":{"assetFile":"maps/suffocation-photo.webp","src":"","sourceWidth":1365,"sourceHeight":2048,"field":[114,114,1252,1934],"target":[52.727,81.818,981.818,632.727],"rotation":-90,"badges":[[1144,225,26,45,"auto"],[1137,680,30,45,"auto"],[1142,1138,30,44,"auto"],[1140,1382,34,45,"auto"],[1130,1822,30,44,"auto"],[682,1828,32,45,"auto"],[221,1818,31,44,"auto"],[228,1478,32,45,"auto"],[222,1148,32,44,"auto"],[233,904,41,45,"auto"],[221,241,33,45,"auto"],[688,244,38,44,"auto"]],"nudges":{"3":[0,-45],"5":[0,-45],"7":[0,45],"11":[0,45]}},"bloodlodge":{"assetFile":"maps/bloodlodge-photo.webp","src":"","sourceWidth":1792,"sourceHeight":2048,"field":[128,128,1664,1920],"target":[61.602,90.395,977.413,875.184],"rotation":-90,"badges":[[1282,252,28,50,"auto"],[1530,634,33,50,"auto"],[1538,1014,34,50,"auto"],[1540,1416,37,50,"auto"],[1274,1782,34,50,"auto"],[897,1792,35,50,"auto"],[386,1782,34,50,"auto"],[258,1394,35,50,"auto"],[260,1024,35,50,"auto"],[252,642,46,50,"auto"],[640,507,36,50,"auto"],[890,248,42,50,"auto"]],"nudges":{"5":[43,0]}},"azarov":{"assetFile":"maps/azarov-photo.webp","src":"","sourceWidth":1433,"sourceHeight":2048,"field":[103,103,1330,1945],"target":[48.0,73.621,980.8,684.993],"rotation":-90,"badges":[[1025,212,24,40,"auto"],[1032,620,28,40,"auto"],[926,1014,28,58,"v"],[1232,1234,30,40,"auto"],[1033,1635,28,41,"auto"],[716,1849,32,41,"h"],[410,1836,28,40,"auto"],[410,1434,29,40,"auto"],[512,1032,29,58,"v"],[196,814,38,41,"auto"],[398,398,30,40,"auto"],[715,200,34,40,"auto"]],"nudges":{"7":[42,0],"8":[0,23],"10":[0,35]}},"wreckers":{"assetFile":"maps/wreckers-photo.webp","src":"","sourceWidth":1592,"sourceHeight":2048,"field":[114,114,1480,1934],"target":[54.348,83.381,978.261,775.81],"rotation":-90,"badges":[[1139,462,26,44,"auto"],[1359,698,30,44,"auto"],[1369,1010,30,44,"auto"],[1362,1362,34,44,"auto"],[907,1369,30,45,"auto"],[800,1830,32,45,"auto"],[461,1576,31,45,"auto"],[228,1365,32,45,"auto"],[230,1017,32,45,"auto"],[221,460,41,45,"auto"],[563,452,33,44,"auto"],[792,229,38,45,"auto"]],"nudges":{"2":[0,-45]}},"wretched":{"assetFile":"maps/wretched-photo.webp","src":"","sourceWidth":2048,"sourceHeight":2048,"field":[128,128,1920,1920],"target":[61.148,90.73,909.33,970.414],"rotation":90,"badges":[[1542,517,28,50,"auto"],[1794,765,34,50,"auto"],[1796,1139,34,50,"auto"],[1787,1525,37,50,"auto"],[1530,1785,34,50,"auto"],[1155,1797,35,50,"auto"],[772,1777,34,50,"auto"],[509,1531,35,50,"auto"],[251,1149,35,50,"auto"],[246,769,46,50,"auto"],[772,255,36,50,"auto"],[1170,257,43,49,"h"]],"nudges":{"2":[0,46],"4":[0,44],"7":[-40,0]}},"saloon180":{"assetFile":"maps/saloon180-photo.webp","src":"","sourceWidth":1792,"sourceHeight":1792,"field":[128,128,1664,1664],"target":[441.588,120.803,1329.647,948.102],"rotation":0,"badges":[[1534,269,28,50,"auto"],[1536,641,34,50,"auto"],[1540,905,34,50,"auto"],[1539,1153,37,50,"auto"],[1544,1523,34,50,"auto"],[1151,1533,35,50,"v"],[770,1527,34,50,"auto"],[269,1523,35,50,"auto"],[257,917,35,50,"auto"],[514,513,46,50,"auto"],[770,245,36,50,"auto"],[1152,257,42,50,"v"]],"nudges":{"3":[40,0]}}};
+
 const coalFrame={x:77.35-128*(586/1280),y:69.6-128*(761.6/1792),sx:586/1280,sy:761.6/1792};
 const coalPrintedNumbers=[
  [1276,274,30,50],[1283,643,35,50],[1278,899,35,50],[1270,1160,37,51],
@@ -479,32 +481,111 @@ const coalPrintedNumbers=[
  [251,898,36,51],[259,641,46,51],[265,272,36,50],[774,271,41,50]
 ];
 function coalPoint(x,y){return {x:coalFrame.x+x*coalFrame.sx,y:coalFrame.y+y*coalFrame.sy}}
+
+// Clock positions use the same board coordinate system in both views. The older
+// coalClock scene key is retained for saved plans and existing room clients.
+function mapPhotoSpec(key=scene.map){return key==='coal'?coalPhoto:photoMaps[key]}
+const photoSupported=()=>!scene.background&&!!mapPhotoSpec();
+function mapPhotoPoint(key,x,y){
+ const p=photoMaps[key], [x0,y0,x1,y1]=p.field,[l,t,r,b]=p.target;
+ let u=(x-x0)/(x1-x0),v=(y-y0)/(y1-y0);
+ if(p.rotation===-90)[u,v]=[v,1-u];
+ else if(p.rotation===90)[u,v]=[1-v,u];
+ return {x:l+(r-l)*u,y:t+(b-t)*v};
+}
+const schematicOnlyClocks={
+ ormond:[[795,85],[925,230],[950,485],[880,700],[745,945],[515,966],[280,945],[100,785],[61,515],[75,260],[245,85],[510,85]],
+ desert:[[770,82],[920,205],[955,470],[920,730],[765,903],[535,930],[290,903],[140,730],[95,490],[145,245],[295,82],[535,82]]
+};
+function defaultClockPoint(key,n){
+ if(key==='coal')return coalPoint(...coalPrintedNumbers[n-1].slice(0,2));
+ const spec=photoMaps[key];
+ if(spec){const p=mapPhotoPoint(key,...spec.badges[n-1].slice(0,2)),d=spec.nudges?.[n]||[0,0];return {x:p.x+d[0],y:p.y+d[1]}}
+ const p=schematicOnlyClocks[key]?.[n-1];return p?{x:p[0],y:p[1]}:null;
+}
+const clockSupported=()=>!scene.background&&(scene.map==='coal'||!!photoMaps[scene.map]||!!schematicOnlyClocks[scene.map]);
+function clampClock(p){
+ const [w,h]=boardSize(),left=scene.map==='saloon180'?SALOON_LEFT:0;
+ return {x:Math.max(left+18,Math.min(w-18,p.x)),y:Math.max(21,Math.min(h-21,p.y))};
+}
 function normalizeCoalClock(){
- if(scene.map!=='coal')return;
+ if(!clockSupported()){delete scene.coalClock;return}
  const raw=scene.coalClock||{},positions={};
  for(let i=1;i<=12;i++){
-  const p=raw[i],d=coalPoint(...coalPrintedNumbers[i-1].slice(0,2));
-  positions[i]=p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:Math.max(18,Math.min(722,p.x)),y:Math.max(21,Math.min(879,p.y))}:d;
+  const p=raw[i],d=defaultClockPoint(scene.map,i);
+  positions[i]=clampClock(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?p:d);
  }
  scene.coalClock=positions;
 }
 let coalStyle='diagram',coalPhotoImage=null,coalClockDrag=null;
+const extraPhotoImages={},photoCleanLayers={};
 try{if(localStorage.getItem('arena-coal-view-v1')==='photo')coalStyle='photo'}catch{}
-const coalPhotoActive=()=>scene.map==='coal'&&!scene.background&&coalStyle==='photo';
+const coalPhotoActive=()=>photoSupported()&&coalStyle==='photo';
 function getCoalPhoto(){
- if(!coalPhoto.src)return null;
- if(!coalPhotoImage){coalPhotoImage=new Image();coalPhotoImage.onload=()=>{if(coalPhotoActive())draw()};coalPhotoImage.src=coalPhoto.src}
- return coalPhotoImage;
+ const key=scene.map,asset=mapPhotoSpec(key);if(!asset?.src)return null;
+ if(key==='coal'&&coalPhotoImage)return coalPhotoImage;
+ if(extraPhotoImages[key])return extraPhotoImages[key];
+ const im=new Image();if(key==='coal')coalPhotoImage=im;else extraPhotoImages[key]=im;
+ im.onload=()=>{if(scene.map===key&&coalPhotoActive()){mapRasterCache=null;draw()}};
+ im.onerror=()=>{if(scene.map===key&&coalPhotoActive()){mapRasterCache=null;status('写真の読み込みに失敗しました。概略図を表示しています。');draw()}};
+ im.src=asset.src;return im;
 }
 function getCoalPhotoIfActive(){return coalPhotoActive()?getCoalPhoto():null}
 function updateCoalStylePicker(){
- const picker=$('coalView');picker.hidden=scene.map!=='coal'||!!scene.background;picker.value=coalStyle;
+ const picker=$('coalView');picker.hidden=!photoSupported();picker.value=coalStyle;
 }
 $('coalView').onchange=()=>{
  coalClockDrag=null;coalStyle=$('coalView').value==='photo'?'photo':'diagram';
  try{localStorage.setItem('arena-coal-view-v1',coalStyle)}catch{}
- draw();status(coalStyle==='photo'?(coalPhoto.src?'写真マップ：選択・移動モードで番号もドラッグできます。':'画像未設定：番号付き概略図を表示しています。'):'コールタワーの概略図を表示しています。');
+ draw();status(coalStyle==='photo'?(mapPhotoSpec()?.src?'写真マップ：選択・移動モードで番号もドラッグできます。':'画像未設定：番号付き概略図を表示しています。'):'概略図：選択・移動モードで番号もドラッグできます。');
 };
+// Remove only the old printed badges from a separate rendering canvas.
+// Neighbouring pixel rows and columns reconstruct the lines and preserve
+// the supplied source image (including the thicker walls and street shading).
+function cleanedPhoto(key,im,p){
+ if(photoCleanLayers[key])return photoCleanLayers[key];
+ const layer=document.createElement('canvas');layer.width=p.sourceWidth;layer.height=p.sourceHeight;
+ const ctx=layer.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0,p.sourceWidth,p.sourceHeight);
+ for(const [cx,cy,rx,ry,axis] of p.badges){
+  const x=cx-rx,y=cy-ry,w=rx*2+1,h=ry*2+1;
+  const frame=ctx.getImageData(x-2,y-2,w+4,h+4);
+  if(!frame?.data)continue;
+  const out=ctx.createImageData(w,h),s=frame.data,sw=w+4;
+  const get=(px,py,ch)=>s[(py*sw+px)*4+ch];
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+   const tx=(xx+1)/(w+1),ty=(yy+1)/(h+1),i=(yy*w+xx)*4;
+   const l=[0,1,2].map(ch=>get(0,yy+2,ch)),r=[0,1,2].map(ch=>get(w+3,yy+2,ch));
+   const t=[0,1,2].map(ch=>get(xx+2,0,ch)),b=[0,1,2].map(ch=>get(xx+2,h+3,ch));
+   const hd=l.reduce((v,c,ch)=>v+Math.abs(c-r[ch]),0),vd=t.reduce((v,c,ch)=>v+Math.abs(c-b[ch]),0);
+   for(let ch=0;ch<3;ch++){
+    const hv=l[ch]*(1-tx)+r[ch]*tx,vv=t[ch]*(1-ty)+b[ch]*ty;
+    // When both exterior edges agree, retain the darker crossing grid line.
+    out.data[i+ch]=axis==='h'?hv:axis==='v'?vv:hd<42&&vd<42?Math.min(hv,vv):hd<vd?hv:vv;
+   }
+   out.data[i+3]=255;
+  }
+  ctx.putImageData(out,x,y);
+ }
+ photoCleanLayers[key]=layer;return layer;
+}
+function drawAdditionalPhoto(key,im,p){
+ const [w,h]=boardSize(),[x0,y0,x1,y1]=p.field,[l,t,r,b]=p.target;
+ rect(0,0,w,h,'#20252e');
+ const layer=cleanedPhoto(key,im,p),ww=x1-x0,hh=y1-y0;
+ g.save();
+ // Crop only the margin, preserving the supplied playfield and the matching
+ // first-floor positions. Leave room for an upright heading and the saloon inset.
+ const left=key==='saloon180'?SALOON_LEFT:0;
+ g.beginPath();g.rect(left,42,w-left,h-42);g.clip();
+ if(p.rotation===-90){
+  g.translate(l,b);g.scale((r-l)/hh,(b-t)/ww);g.rotate(-Math.PI/2);g.translate(-x0,-y0);
+ }else if(p.rotation===90){
+  g.translate(r,t);g.scale((r-l)/hh,(b-t)/ww);g.rotate(Math.PI/2);g.translate(-x0,-y0);
+ }else{g.translate(l,t);g.scale((r-l)/ww,(b-t)/hh);g.translate(-x0,-y0)}
+ g.drawImage(layer,0,0);g.restore();
+ label(referenceMaps[key].name+'｜板 '+referenceMaps[key].pallets,left+(w-left)/2,22,17,'#e7edf4');
+ if(key==='saloon180')drawSaloonInset();
+}
 function drawCoalPhoto(){
  const im=getCoalPhoto();
  if(!im||!im.complete||!im.naturalWidth){coalMap();return}
@@ -526,16 +607,16 @@ function drawCoalPhoto(){
  }
  g.restore();
 }
-function clockPosition(n){return coalClockDrag?.n===n?coalClockDrag.pos:scene.coalClock?.[n]||coalPoint(...coalPrintedNumbers[n-1].slice(0,2))}
+function clockPosition(n){return coalClockDrag?.n===n?coalClockDrag.pos:scene.coalClock?.[n]||clampClock(defaultClockPoint(scene.map,n))}
 function drawCoalNumbers(){
- if(!coalPhotoActive())return;
+ if(!clockSupported())return;
  for(let n=1;n<=12;n++){
   const {x,y}=clockPosition(n);g.save();g.beginPath();g.roundRect(x-15,y-19,30,38,13);
   g.fillStyle='#fff';g.fill();g.lineWidth=3;g.strokeStyle='#15191d';g.stroke();label(String(n),x,y,22,'#17191c');g.restore();
  }
 }
 function clockHit(p){
- if(!coalPhotoActive())return null;
+ if(!clockSupported())return null;
  for(let n=12;n>=1;n--){const q=clockPosition(n);if(Math.abs(p.x-q.x)<=20&&Math.abs(p.y-q.y)<=23)return n}
  return null;
 }
@@ -544,12 +625,12 @@ function beginClockDrag(n,p,e){
 }
 function updateClockDrag(p,e){
  const d=coalClockDrag;if(!d||d.pointerId!==e.pointerId)return;
- d.pos={x:Math.round(Math.max(18,Math.min(722,p.x+d.dx))),y:Math.round(Math.max(21,Math.min(879,p.y+d.dy)))};draw();
+ d.pos=clampClock({x:Math.round(p.x+d.dx),y:Math.round(p.y+d.dy)});draw();
 }
 function finishClockDrag(e){
  const d=coalClockDrag;if(!d||e&&d.pointerId!==e.pointerId)return;
  coalClockDrag=null;
- if(coalPhotoActive()&&e?.type!=='pointercancel'){
+ if(clockSupported()&&e?.type!=='pointercancel'){
   normalizeCoalClock();const q=scene.coalClock[d.n];if(Math.hypot(q.x-d.pos.x,q.y-d.pos.y)>1){const old=snapshot();scene.coalClock[d.n]=d.pos;remember(old);status('番号 '+d.n+' を移動しました。')}
  }
  c.style.cursor='grab';draw();
@@ -860,6 +941,7 @@ function cleanReferenceMap(key,im,ref){
 
 function base(){
  const ref=currentReference();
+ if(ref&&coalPhotoActive()){const p=photoMaps[scene.map],im=getCoalPhoto();if(im?.complete&&im.naturalWidth){drawAdditionalPhoto(scene.map,im,p);return}}
  if(ref){
   const im=referenceImage(scene.map);
   if(!im&&cleanMapGeometry[scene.map])cleanReferenceMap(scene.map,null,ref);
@@ -913,7 +995,8 @@ function draw(show=true,animationOnly=false){const portrait=scene.map==='coal'&&
  g.setTransform(renderScale,0,0,renderScale,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  if(!animationOnly){updateCoalStylePicker();c.parentElement.classList.toggle('portrait',portrait);c.parentElement.classList.toggle('reference',!!ref);c.parentElement.style.setProperty('--map-ratio',String(w/h))}
  const im=ref?referenceImages[scene.map]:null,second=scene.map==='saloon180'?referenceImages.saloon2f:null;
- const cacheReady=(!ref||!ref.src||im?.complete&&im?.naturalWidth)&&(scene.map!=='saloon180'||!ref||!referenceMaps.saloon2f.src||second?.complete&&second?.naturalWidth)&&(!scene.background||!!bg);
+ const photo=getCoalPhotoIfActive(),photoReady=!!(photo?.complete&&photo?.naturalWidth);
+ const cacheReady=(coalPhotoActive()&&mapPhotoSpec()?.src?photoReady:(!ref||!ref.src||im?.complete&&im?.naturalWidth))&&(scene.map!=='saloon180'||!ref||!referenceMaps.saloon2f.src||second?.complete&&second?.naturalWidth)&&(!scene.background||!!bg);
  const key=scene.map+'|'+bw+'|'+bh+'|'+bgToken+'|'+(coalPhotoActive()?'photo':'diagram');
  if(cacheReady&&mapRasterCache?.key===key){g.drawImage(mapRasterCache.canvas,0,0,w,h)}
  else{
@@ -1076,7 +1159,7 @@ c.addEventListener('pointerup',finish);c.addEventListener('pointercancel',finish
 c.addEventListener('contextmenu',e=>{
  // Right-click removes only the object directly under the pointer.
  e.preventDefault();
- if(drag||draft||genDial)return;
+ if(drag||draft||genDial||coalClockDrag)return;
  const o=hit(point(e));if(o){c.focus({preventScroll:true});removeObject(o)}
  else status('削除する駒の上で右クリックしてください。')
 });
@@ -1088,11 +1171,12 @@ function switchMapTo(next,previousScene=null){
  if(next==='coal')initCoal();
  else if(currentReference()){for(let i=0;i<7;i++)scene.objects.push(newGen())}
  if(next==='saloon180'){scene.saloonIntegrated=true;scene.saloonLayout='wide2f-v1'}
+ normalizeCoalClock();
  $('map').value=next;refreshBg();remember(old);mode('select');
  status(next==='saloon180'?'死んだ犬の酒場：左側に拡大した2階にも直接配置・描画できます。':currentReference()?currentReference().name+'：発電機7台を仮配置しました。':'マップを変更しました。戻すボタンで前の作戦に戻れます。');
 }
 $('map').onchange=()=>switchMapTo($('map').value);
-$('import').onclick=()=>$('image').click();$('image').onchange=()=>{const f=$('image').files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const im=new Image();im.onload=()=>{const temp=document.createElement('canvas'),s=Math.min(1,2400/Math.max(im.width,im.height));temp.width=Math.max(1,Math.round(im.width*s));temp.height=Math.max(1,Math.round(im.height*s));temp.getContext('2d').drawImage(im,0,0,temp.width,temp.height);const old=snapshot();delete scene.floorBoards;scene.map='blank';scene.background=temp.toDataURL('image/png');scene.objects=[];scene.lines=[];selected=null;$('map').value='blank';refreshBg();remember(old);draw();status('背景画像を追加しました。')};im.onerror=()=>status('画像を読み込めませんでした。');im.src=reader.result};reader.readAsDataURL(f);$('image').value=''};
+$('import').onclick=()=>$('image').click();$('image').onchange=()=>{const f=$('image').files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const im=new Image();im.onload=()=>{const temp=document.createElement('canvas'),s=Math.min(1,2400/Math.max(im.width,im.height));temp.width=Math.max(1,Math.round(im.width*s));temp.height=Math.max(1,Math.round(im.height*s));temp.getContext('2d').drawImage(im,0,0,temp.width,temp.height);const old=snapshot();delete scene.floorBoards;scene.map='blank';delete scene.coalClock;coalClockDrag=null;scene.background=temp.toDataURL('image/png');scene.objects=[];scene.lines=[];selected=null;$('map').value='blank';refreshBg();remember(old);draw();status('背景画像を追加しました。')};im.onerror=()=>status('画像を読み込めませんでした。');im.src=reader.result};reader.readAsDataURL(f);$('image').value=''};
 // Named plans are private to this browser; no server requests or room credentials are stored.
 const planStorageKey='arena-tactics-plans-v2',legacyPlanKey='nobel-tactics-v1';
 let activePlanId=null,planTrigger=null;
@@ -1181,7 +1265,7 @@ $('planDialog').addEventListener('close',()=>{planTrigger?.focus();planTrigger=n
 $('planName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();changePlan('create')}};
 for(const [id,action] of [['planCreate','create'],['planLoad','load'],['planOverwrite','overwrite'],['planRename','rename'],['planDelete','delete']])$(id).onclick=()=>changePlan(action);
 window.addEventListener('storage',e=>{if(e.key===planStorageKey&&$('planDialog').open)withPlans(plans=>renderPlans(plans))});
-$('export').onclick=()=>{if(coalPhotoActive()&&coalPhoto.src&&!(getCoalPhoto()?.complete&&getCoalPhoto()?.naturalWidth)){status('写真マップの読み込み完了後にPNG出力してください。');return}if(genList().length&&!(generatorImage().complete&&generatorImage().naturalWidth)){status('発電機アイコンの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!im.complete||!im.naturalWidth){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(!floor.complete||!floor.naturalWidth){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
+$('export').onclick=()=>{if(coalPhotoActive()&&mapPhotoSpec()?.src&&!(getCoalPhoto()?.complete&&getCoalPhoto()?.naturalWidth)){status('写真マップの読み込み完了後にPNG出力してください。');return}if(genList().length&&!(generatorImage().complete&&generatorImage().naturalWidth)){status('発電機アイコンの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!(coalPhotoActive()&&mapPhotoSpec()?.src)&&ref.src&&(!im?.complete||!im.naturalWidth)){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(referenceMaps.saloon2f.src&&(!floor?.complete||!floor.naturalWidth)){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
 // The supplied sheets are the source of truth; icon positions follow their original row-major order.
 const emptyBuild=()=>Array.from({length:4},()=>Array(4).fill(null));
 let perkSlot=null,perkSignature='',perkTrigger=null;
@@ -1566,7 +1650,7 @@ function adoptRoomScene(next){
    apply(next);mode('select');
   }else{
    const oldDrag=drag?.old,dragged=drag&&scene.objects.find(o=>o.id===drag.id),oldKiller=scene.perkKiller;
-   scene=clone(next);normalizePerks();normalizeSurvivors();normalizeCoalClock();
+   if(scene.map!==next.map||next.background!==scene.background)coalClockDrag=null;scene=clone(next);normalizePerks();normalizeSurvivors();normalizeCoalClock();
    if(!scene.objects.some(o=>o.id===selected))selected=null;
    if(drag&&!scene.objects.some(o=>o.id===drag.id))drag=null;
    if(drag&&dragged&&oldDrag){

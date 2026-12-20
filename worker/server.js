@@ -9,7 +9,9 @@ function validScene(s){
  if(s.background!==null&&s.background!==undefined&&!(typeof s.background==='string'&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s.background)))return false;
  if(!s.objects.every(o=>plain(o)&&typeof o.id==='string'&&o.id.length<=100&&types.has(o.type)&&validPoint(o)&&(o.progress===undefined||Number.isFinite(o.progress)&&o.progress>=0&&o.progress<=100)))return false;
  if(new Set(s.objects.map(o=>o.id)).size!==s.objects.length)return false;
- if(s.coalClock!==undefined&&(!plain(s.coalClock)||Object.entries(s.coalClock).some(([k,v])=>!/^(?:[1-9]|1[0-2])$/.test(k)||!plain(v)||!validPoint(v)||v.x>740||v.y>900)))return false;
+ const clockBounds={coal:[740,900],suffocation:[1000,660],bloodlodge:[1000,906],azarov:[1000,709],wreckers:[1000,803],wretched:[933,1000],ormond:[981,1000],desert:[1000,960],saloon180:[1350,980],blank:[900,740]};
+ const bounds=clockBounds[s.map];
+ if(s.coalClock!==undefined&&(!plain(s.coalClock)||Object.entries(s.coalClock).some(([k,v])=>!/^(?:[1-9]|1[0-2])$/.test(k)||!plain(v)||!validPoint(v)||v.x>bounds[0]||v.y>bounds[1])))return false;
  if(!s.lines.every(l=>plain(l)&&['pen','arrow'].includes(l.type)&&/^#[0-9a-fA-F]{6}$|^#[0-9a-fA-F]{3}$/.test(l.color)&&Number.isFinite(l.width)&&l.width>0&&l.width<=20&&Array.isArray(l.points)&&l.points.length<=30000&&l.points.every(validPoint)))return false;
  return true;
  }catch{return false}

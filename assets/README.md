@@ -5,6 +5,12 @@
 | 相対パス | 元の想定幅 | 元の想定高さ |
 | --- | ---: | ---: |
 | maps/coal-photo.webp | 1536 | 2048 |
+| maps/suffocation-photo.webp | 1365 | 2048 |
+| maps/bloodlodge-photo.webp | 1792 | 2048 |
+| maps/azarov-photo.webp | 1433 | 2048 |
+| maps/wreckers-photo.webp | 1592 | 2048 |
+| maps/wretched-photo.webp | 2048 | 2048 |
+| maps/saloon180-photo.webp | 1792 | 1792 |
 | maps/suffocation.webp | 1000 | 660 |
 | maps/bloodlodge.webp | 1000 | 906 |
 | maps/azarov.webp | 1000 | 709 |

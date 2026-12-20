@@ -20,7 +20,7 @@ function localAssets(v){
  }
  for(const val of Object.values(v))if(val&&typeof val==='object')localAssets(val);
 }
-for(const name of ['referenceMaps','perkRules','killerRules','survivorPortraits','coalPhoto']){
+for(const name of ['referenceMaps','perkRules','killerRules','survivorPortraits','coalPhoto','photoMaps']){
  const re=new RegExp('const '+name+'=(.*?);\\n');
  page=page.replace(re,(_,json)=>{const data=JSON.parse(json);localAssets(data);return 'const '+name+'='+JSON.stringify(data)+';\n'});
 }

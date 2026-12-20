@@ -6,7 +6,7 @@ import worker from './dist/server/index.js';
 const {boardDelta,applyBoardDelta}=vm.runInNewContext(fs.readFileSync('worker/sync-shared.js','utf8')+'\n({boardDelta,applyBoardDelta})');
 const db=new DatabaseSync(':memory:');for(const file of fs.readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+file,'utf8'));
 const env={DB:{prepare(sql){const stmt=db.prepare(sql);return {bind(...args){return {async first(){return stmt.get(...args)||null},async all(){return {results:stmt.all(...args)}},async run(){const result=stmt.run(...args);return {meta:{changes:Number(result.changes)}}}}}}}}};
-const initial={coalClock:{1:{x:100,y:80},2:{x:600,y:200}},map:'coal',background:null,coalOrientation:'cw90',objects:[{id:'s1',type:'s1',x:100,y:100},{id:'s2',type:'s2',x:200,y:100},{id:'g1',type:'gen',x:300,y:100,progress:0}],lines:[],perkKiller:'',perkBuilds:{},killerLoadouts:{},survivorStates:{s1:{health:'healthy',hooks:0,hookRemaining:0},s2:{health:'healthy',hooks:0,hookRemaining:0},s3:{health:'healthy',hooks:0,hookRemaining:0},s4:{health:'healthy',hooks:0,hookRemaining:0}}};
+const initial={coalClock:{1:{x:800,y:80},2:{x:900,y:200}},map:'saloon180',background:null,coalOrientation:'cw90',objects:[{id:'s1',type:'s1',x:100,y:100},{id:'s2',type:'s2',x:200,y:100},{id:'g1',type:'gen',x:300,y:100,progress:0}],lines:[],perkKiller:'',perkBuilds:{},killerLoadouts:{},survivorStates:{s1:{health:'healthy',hooks:0,hookRemaining:0},s2:{health:'healthy',hooks:0,hookRemaining:0},s3:{health:'healthy',hooks:0,hookRemaining:0},s4:{health:'healthy',hooks:0,hookRemaining:0}}};
 async function request(path,method='GET',code='',payload){
  const r=await worker.fetch(new Request('https://arena.test'+path,{method,headers:{'content-type':'application/json',...(code?{authorization:'Bearer '+code}:{})},...(payload?{body:JSON.stringify(payload)}:{})}),env);
  return {status:r.status,data:await r.json()};
@@ -15,14 +15,14 @@ let r=await request('/api/rooms','POST','',{state:initial});assert.equal(r.statu
 const stored=db.prepare('SELECT id FROM arena_rooms').get();assert.notEqual(stored.id,code);
 r=await request('/api/room','GET',code);assert.deepEqual(r.data.state,initial);
 const A=structuredClone(initial),B=structuredClone(initial);
-A.coalClock[1].x=130;B.coalClock[2].y=250;A.objects[0].x=150;B.objects[1].y=275;B.objects[2].progress=50;B.survivorStates.s2.health='injured';
+A.coalClock[1].x=1200;B.coalClock[2].y=250;A.objects[0].x=150;B.objects[1].y=275;B.objects[2].progress=50;B.survivorStates.s2.health='injured';
 r=await request('/api/room','POST',code,{patch:boardDelta(initial,A)});assert.equal(r.status,200);assert.equal(r.data.revision,1);
 r=await request('/api/room','POST',code,{patch:boardDelta(initial,B)});assert.equal(r.status,200);assert.equal(r.data.revision,2);
 assert.equal(r.data.state.objects[0].x,150);assert.equal(r.data.state.objects[1].y,275);assert.equal(r.data.state.objects[2].progress,50);assert.equal(r.data.state.survivorStates.s2.health,'injured');
-assert.equal(r.data.state.coalClock[1].x,130);assert.equal(r.data.state.coalClock[2].y,250);
+assert.equal(r.data.state.coalClock[1].x,1200);assert.equal(r.data.state.coalClock[2].y,250);
 const combined=r.data.state;
 r=await request('/api/room?revision=2','GET',code);assert.deepEqual(r.data,{revision:2});
-const C=structuredClone(combined);C.map='blank';C.objects=[];C.lines=[];
+const C=structuredClone(combined);C.map='blank';C.objects=[];C.lines=[];delete C.coalClock;
 r=await request('/api/room','POST',code,{patch:boardDelta(combined,C)});assert.equal(r.data.state.map,'blank');
 r=await request('/api/room','POST',code,{patch:boardDelta(initial,A)});assert(r.data.mapConflict);assert.equal(r.data.state.map,'blank');
 r=await request('/api/room','GET','0'.repeat(32));assert.equal(r.status,404);
