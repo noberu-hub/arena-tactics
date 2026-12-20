@@ -713,6 +713,66 @@ function rect(x,y,w,h,fill,stroke=null,lw=1){g.fillStyle=fill;g.fillRect(x,y,w,h
 function label(t,x,y,size=15,col='#35332f'){g.font=`600 ${size}px system-ui, sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(t,x,y)}
 function building(x,y,w,h,t){rect(x,y,w,h,'#896651','#4b4542',5);g.strokeStyle='#a57c61';g.lineWidth=2;for(let i=1;i<4;i++){g.beginPath();g.moveTo(x+i*w/4,y+3);g.lineTo(x+i*w/4,y+h-3);g.stroke()}rect(x+w*.42,y+h-4,w*.16,12,'#b6976e');label(t,x+w/2,y+h+20,15)}
 function gym(x,y){g.strokeStyle='#454846';g.lineWidth=9;g.beginPath();g.moveTo(x,y+50);g.lineTo(x,y);g.lineTo(x+44,y);g.moveTo(x+65,y);g.lineTo(x+102,y);g.lineTo(x+102,y+58);g.moveTo(x+24,y+60);g.lineTo(x+24,y+94);g.lineTo(x+70,y+94);g.stroke();rect(x+53,y+57,8,25,'#d9af35');label('チェイスポジ',x+50,y+111,14)}
+// Original, deliberately simplified landmark art for tactical diagrams.
+// Icons describe terrain types rather than reproducing game models.
+function landmarkKind(name){
+ if(/貯水タンク|給水タンク|丸太/.test(name))return 'logs';
+ if(/重機|黄バス/.test(name))return 'machine';
+ if(/土管/.test(name))return 'pipe';
+ return null;
+}
+function landmarkArt(kind,x,y,w,h){
+ if(!kind)return;
+ const size=Math.min(w,h)*.91;
+ g.save();g.translate(x,y);g.scale(size/64,size/64);g.translate(-32,-32);
+ g.lineJoin='round';g.lineCap='round';
+ const ink='#19212a';
+ const poly=(points,fill,stroke=ink,lw=1.5)=>{g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.lineWidth=lw;g.strokeStyle=stroke;g.stroke()}};
+ const ell=(a,b,rx,ry,fill,stroke=ink,lw=1.3)=>{g.beginPath();g.ellipse(a,b,rx,ry,0,0,Math.PI*2);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.lineWidth=lw;g.strokeStyle=stroke;g.stroke()}};
+ const line=(points,color,lw=1.3)=>{g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.strokeStyle=color;g.lineWidth=lw;g.stroke()};
+ const round=(a,b,ww,hh,r,fill,stroke=ink)=>{g.beginPath();g.roundRect(a,b,ww,hh,r);g.fillStyle=fill;g.fill();g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()};
+ ell(32,53,27,5,'#0b15256b',null);
+ if(kind==='logs'){
+  // Three staggered courses, with tan cross cuts and dark bark running along the sides.
+  const log=(a,b)=>{
+   poly([[a-4,b-7],[a+25,b-27],[a+33,b-25],[a+37,b-19],[a+6,b+5],[a-2,b+7]],'#795237');
+   poly([[a-4,b-7],[a+25,b-27],[a+33,b-25],[a+4,b-4]],'#b18455',null);
+   line([[a+5,b-4],[a+27,b-20]],'#d0a371',1.2);
+   line([[a+8,b+1],[a+31,b-16]],'#503a2a',1.4);
+   ell(a,b,7.6,8,'#d5ad75','#533b2a',1.7);
+   ell(a,b,4.9,5.2,null,'#9a683d',1.2);ell(a,b,2,2.2,'#885b36',null);
+  };
+  log(15,48);log(30,50);log(22,36);log(36,39);log(28,25);
+ }else if(kind==='machine'){
+  // Muted yellow tracked utility vehicle, with a tall cab and dark blue glazing.
+  round(6,40,49,14,6,'#25323a','#0d161d');
+  round(12,43,39,7,3,'#455763','#161f27');
+  for(let a=16;a<=47;a+=8)ell(a,46.5,2.4,2.7,'#9ba2a0','#1d292e',.9);
+  for(let a=10;a<54;a+=6)line([[a,40.5],[a+1,43]],'#71808a',1.1);
+  poly([[8,35],[16,30],[50,31],[57,37],[52,41],[10,41]],'#79532c');
+  poly([[7,22],[29,20],[35,25],[35,36],[7,36]],'#c19b4f');
+  poly([[7,22],[17,17],[34,17],[29,20]],'#e5c676');
+  poly([[29,13],[41,8],[53,11],[57,34],[32,34]],'#cda45a');
+  poly([[29,13],[41,8],[53,11],[49,15],[32,18]],'#f1d389');
+  poly([[33,19],[42,16],[43,28],[34,29]],'#476c7d');
+  poly([[44,16],[50,15],[53,28],[45,28]],'#314b5b');
+  line([[34,20],[40,18]],'#9abdc8',1);
+  line([[8,29],[22,29]],'#825b32',1.5);
+  for(let a=12;a<=22;a+=4)line([[a,31],[a,34]],'#6a5438',1.1);
+  poly([[53,33],[56,34],[56,37],[52,37]],'#f2dc9a',ink,1);
+ }else if(kind==='pipe'){
+  // Snow-capped culvert: angled concrete tube with a clearly visible hollow opening.
+  poly([[8,35],[10,23],[18,15],[26,11],[43,9],[53,16],[56,31],[47,44],[23,55],[12,49]],'#7c9cae');
+  poly([[8,35],[10,23],[18,15],[37,10],[43,13],[27,23],[22,36],[24,50],[18,53],[12,49]],'#547789',null);
+  ell(39,31,18,21,'#a9bbbc','#29414e',2.2);
+  ell(39,31,12.5,15.8,'#263541','#607983',1.5);
+  poly([[30,39],[31,43],[39,46],[45,42],[48,39],[47,37],[42,39],[36,38]],'#cadce2',null);
+  poly([[7,27],[13,18],[23,13],[39,8],[49,9],[54,15],[56,22],[50,20],[46,16],[39,14],[30,18],[25,22],[20,25],[17,28],[15,21],[11,28]],'#e4eff2','#8cabbc',1.1);
+  poly([[20,24],[23,25],[22,33]],'#b3d4e4',null);
+  poly([[49,18],[53,20],[51,31]],'#b3d4e4',null);
+ }
+ g.restore();
+}
 function coalMap(){
  rect(0,0,740,900,'#20252e');const ox=56,oy=62,cw=27.2,ch=29.3;
  // Rotate the entire original geometry 90° clockwise about the canvas.
@@ -725,7 +785,7 @@ function coalMap(){
  g.save();path();g.fillStyle='#131c27';g.fill();g.clip();g.strokeStyle='#283847';g.lineWidth=1;
  for(let i=0;i<=29;i++){g.beginPath();g.moveTo(X(i),Y(0));g.lineTo(X(i),Y(21));g.stroke()}
  for(let i=0;i<=21;i++){g.beginPath();g.moveTo(X(0),Y(i));g.lineTo(X(29),Y(i));g.stroke()}
- function tile(col,row,w,h,title,sub,kind){const styles={random:['#234566','#609aca'],jungle:['#234e3d','#68af83'],main:['#413851','#a18abc'],shack:['#593b50','#c17d9f']};const [fill,edge]=styles[kind];const x=X(col),y=Y(row),ww=cw*w,hh=ch*h;rect(x,y,ww,hh,fill,edge,2);upright(title,x+ww/2,y+hh/2,13,'#f0f1f5',-9);if(sub)upright(sub,x+ww/2,y+hh/2,11,'#c9d2df',10)}
+ function tile(col,row,w,h,title,sub,kind){const styles={random:['#234566','#609aca'],jungle:['#234e3d','#68af83'],main:['#413851','#a18abc'],shack:['#593b50','#c17d9f']};const [fill,edge]=styles[kind];const x=X(col),y=Y(row),ww=cw*w,hh=ch*h;rect(x,y,ww,hh,fill,edge,2);g.save();g.translate(x+ww/2,y+hh/2);g.rotate(-Math.PI/2);landmarkArt(landmarkKind(title),0,0,hh,ww);g.restore()}
  const cols=[3,7,11,15,19];
  const rows=[
  [2.5,['岩場・丘','ジャングル','ジャングル','岩場・丘','ジャングル']],
@@ -872,6 +932,17 @@ function themeDiagramPixels(ctx,width,height,transparent){
  }
  ctx.putImageData(pixels,0,0);
 }
+// Source-text-only patches; preserve pallet bars, windows, walls and room geometry.
+const diagramTextMasks={
+ suffocation:[[510,210,14,14]],
+ bloodlodge:[[439,289,14,14],[266,262,13,13,'#b4a6d5']],
+ azarov:[[571,218,14,14]],
+ wreckers:[[304,219,13,14]],
+ wretched:[[176,346,13,13],[289,134,12,12],[256,239,12,13],[195,253,19,15],[215,320,23,13],[258,266,38,44,'#b4a6d5']],
+ ormond:[[625,681,26,29]],
+ desert:[[760,616,39,40]],
+ saloon180:[[362,282,34,41],[521,387,85,37],[930,418,36,38],[835,493,34,37],[581,703,84,37],[833,674,84,35],[804,805,89,36,'#b4a6d5'],[1085,880,83,39],[1000,1297,37,38]]
+};
 function diagramImage(key,im,ref){
  if(diagramDecorations.has(key))return diagramDecorations.get(key);
  const canvas=document.createElement('canvas');canvas.width=ref.sourceWidth;canvas.height=ref.sourceHeight;
@@ -885,13 +956,17 @@ function diagramImage(key,im,ref){
    ctx.save();ctx.translate(x0+x1,y0+y1);ctx.rotate(Math.PI);ctx.beginPath();
    [[632,833],[644,815],[674,835],[669,857],[636,857]].forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
    ctx.closePath();ctx.fillStyle='#000';ctx.fill();ctx.restore();
-   ctx.font='bold 30px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ff0000';ctx.fillText('板',x0+x1-651,y0+y1-837);
+
   }
 
  }
  // Only the original structures, walls, windows, stairs, and annotation details remain.
  // Recolor the old bright fills for contrast on the new ground; the flat terrain tiles
  // and their lettering will be drawn as geometry and real text below.
+ for(const [x,y,w,h,fill] of diagramTextMasks[key]||[]){
+  const [dx,dy]=orientedBox(key,ref,x,y,w,h);
+  if(fill){ctx.fillStyle=fill;ctx.fillRect(dx,dy,w,h)}else ctx.clearRect(dx,dy,w,h);
+ }
  themeDiagramPixels(ctx,canvas.width,canvas.height,true);
  for(const [x,y,w,h] of cleanMapGeometry[key].tiles){const [dx,dy]=orientedBox(key,ref,x,y,w,h);ctx.clearRect(dx,dy,w,h)}
  diagramDecorations.set(key,canvas);
@@ -920,11 +995,7 @@ function cleanReferenceMap(key,im,ref){
  for(const [x,y,w,h,kind,name,sub] of data.tiles){
   const [dx,dy]=orientedBox(key,ref,x,y,w,h),[fill,border]=diagramPalette[kind];
   rect(dx,dy,w,h,fill,border,1.4*unit);
-  const mx=dx+w/2,my=dy+h/2,lines=name.split('／').filter(Boolean);
-  if(!name){if(sub){if(w<h*.7){diagramText('板',mx,my-h*.16,9*unit,w-2*unit);diagramText('0〜1',mx,my+h*.16,9*unit,w-2*unit)}else diagramText(sub,mx,my,10*unit,w-3*unit,'#c9d2df')}continue}
-  const spacing=Math.min(h*.2,13*unit),count=lines.length+(sub?1:0);
-  lines.forEach((t,i)=>diagramText(t,mx,my+(i-(count-1)/2)*spacing,14*unit,w-4*unit));
-  if(sub)diagramText(sub,mx,my+(count-1)/2*spacing,11*unit,w-4*unit,sub==='板2枚'?'#ffca81':'#c9d2df');
+  landmarkArt(landmarkKind(name),dx+w/2,dy+h/2,w,h);
  }
  const shack=shackLabels[key];if(shack){
   const [x,y,w,h]=orientedBox(key,ref,...shack),mx=x+w/2,my=y+h/2;
@@ -934,7 +1005,7 @@ function cleanReferenceMap(key,im,ref){
   diagramText('小屋',mx,my,13*unit,w*.52,'#fff0f7');
  }
  g.restore();shape();g.strokeStyle='#71889c';g.lineWidth=1.5*unit;g.stroke();
- diagramText(ref.name+'｜板 '+ref.pallets+(im?'':'（概略図）'),(x0+x1)/2,y0-ch*1.45,17*unit,x1-x0,'#e7edf4');
+ diagramText(ref.name+(im?'':'（概略図）'),(x0+x1)/2,y0-ch*1.45,17*unit,x1-x0,'#e7edf4');
  g.restore();
  if(key==='saloon180')drawSaloonInset();
 }
