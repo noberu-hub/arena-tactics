@@ -36,7 +36,7 @@ assert(!g.hidden);m.children[3].onclick();assert(g.hidden);m.children[3].onclick
 
 hook.onchange({target:{value:'0'}});assert(meter.hidden);assert(g.hidden);m.children[3].onclick();assert(meter.hidden);hook.onchange({target:{value:'1'}});assert(!meter.hidden);assert.equal(Number(meter.value),100);meter.oninput({target:{value:43}});meter.onchange();
 const old=m.style.left;board.listeners.pointerdown(ev(170,180));board.listeners.pointermove(ev(250,200));board.listeners.pointerup(ev(250,200));assert.notEqual(m.style.left,old);
-frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert(get('players').children.slice(0,4).every(b=>b.children.length===1&&b.children[0].className==='survivor-portrait'));assert(get('perkTeam').children.every(row=>row.children[0].children.length===1&&row.children[0].children[0].className==='survivor-portrait'));assert.equal(get('items').children.length,9);assert(get('items').children.every(b=>b.innerHTML.startsWith('<svg ')&&b.innerHTML.endsWith('</svg>')&&b.title&&!b.innerHTML.includes(b.title)));assert.equal(new Set(get('items').children.map(b=>b.innerHTML)).size,9);assert(get('items').children.every(b=>b.innerHTML.includes('viewBox="0 0 32 32"')));assert(evaluate("(itemShapes.gen.match(/<circle/g)||[]).length===2&&itemShapes.totem.includes('M18 12a6')&&itemShapes.hook.includes('M8 8v7')&&itemShapes.pallet.includes('#508c8b')&&itemShapes.hatch.includes('#090d12')&&itemShapes.chest.includes('#d6b56a')"));assert.equal(get('players').children[0].children[0].className,'survivor-portrait');
+frames.length=0;evaluate('draw(true)');assert(!frames.some(f=>f.text==='サバイバー1'));assert(get('players').children.slice(0,4).every(b=>b.children.length===1&&b.children[0].className==='survivor-portrait'));assert(get('perkTeam').children.every(row=>row.children[0].children.length===1&&row.children[0].children[0].className==='survivor-portrait'));assert.equal(get('genPalette').children.concat(get('items').children).length,9);assert(get('genPalette').children.concat(get('items').children).every(b=>b.innerHTML.startsWith('<svg ')&&b.innerHTML.endsWith('</svg>')&&b.title&&!b.innerHTML.includes(b.title)));assert.equal(new Set(get('genPalette').children.concat(get('items').children).map(b=>b.innerHTML)).size,9);assert(get('genPalette').children.concat(get('items').children).every(b=>b.innerHTML.includes('viewBox="0 0 32 32"')));assert(evaluate("(itemShapes.gen.match(/<circle/g)||[]).length===2&&itemShapes.totem.includes('M18 12a6')&&itemShapes.hook.includes('M8 8v7')&&itemShapes.pallet.includes('#508c8b')&&itemShapes.hatch.includes('#090d12')&&itemShapes.chest.includes('#d6b56a')"));assert.equal(get('players').children[0].children[0].className,'survivor-portrait');
 frames.length=0;evaluate('draw(false)');assert(frames.some(f=>f.text==='吊1  43%'));
 assert(evaluate('sampleTween({from:{x:0,y:0},to:{x:100,y:50},start:0,end:100},50).x')===50);
 assert(evaluate('(()=>{const o=scene.objects.find(o=>o.type==="s1");remoteDisplay.set(o.id,{x:470,y:300});const v=visualObject(o);remoteDisplay.clear();return v.x===470&&o.x!==470})()'));
@@ -151,6 +151,26 @@ assert.equal(evaluate('survivorKeys.map(k=>survivorPortraits[k].assetFile).lengt
 console.log('PASS: survivor portraits, progress meter toggle (default OFF), hidden map coordinate labels.');
 console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, corrected For the People, map vector labels, original desert two-pallet tiles.');
 
+// Drag straight from the sidebar and check undo, cancellation and the click fallback.
+{
+ const a=get('players').children[0],b=get('genPalette').children[0];
+ document.body=new Element();
+ for(const source of [a,b])source.firstElementChild={cloneNode:()=>new Element()};
+ Element.prototype.remove=function(){};
+ const drop=(source,x,y)=>{
+  source.listeners.pointerdown(ev(-120,80));source.listeners.pointermove(ev(x,y));source.listeners.pointerup(ev(x,y));
+  let suppressed=false;source.listeners.click({detail:1,preventDefault(){},stopImmediatePropagation(){suppressed=true}});
+  assert(suppressed);assert(!evaluate('paletteDrag'));
+ };
+ evaluate("scene.objects=[];scene.lines=[];mode('select')");
+ drop(a,180,100);drop(a,300,200);drop(b,500,360);drop(b,-60,80);
+ assert.equal(evaluate("scene.objects.map(o=>[o.type,o.x,o.y].join()).join('|')"),'s1,300,200|gen,500,360');
+ assert.equal(evaluate('tool'),'select');get('undo').click();assert.equal(evaluate('genList().length'),0);
+ b.listeners.pointerdown(ev(-120,80));b.listeners.pointercancel(ev(100,150));assert(!evaluate('paletteDrag'));
+ b.listeners.pointerdown(ev(-120,80));b.listeners.pointerup(ev(-120,80));b.click();assert.equal(evaluate('place'),'gen');
+ evaluate("mode('select')");
+ console.log('PASS: sidebar survivor and generator drag, unique survivor, off-board cancel, undo and click fallback.');
+}
 // Test crypto and user isolation with a memory stand-in for IndexedDB transactions.
 (async()=>{
  Object.assign(context,{crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder});
