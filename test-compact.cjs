@@ -169,6 +169,21 @@ console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, cor
  b.listeners.pointerdown(ev(-120,80));b.listeners.pointercancel(ev(100,150));assert(!evaluate('paletteDrag'));
  b.listeners.pointerdown(ev(-120,80));b.listeners.pointerup(ev(-120,80));b.click();assert.equal(evaluate('place'),'gen');
  evaluate("mode('select')");
+ for(const [i,key] of ['hook','pallet','window','wall','totem','gate','hatch','chest'].entries()){
+  const source=get('items').children[i];
+  source.firstElementChild={cloneNode:()=>new Element()};
+  drop(source,520,360);
+  assert.equal(evaluate('scene.objects.at(-1).type'),key);
+  board.listeners.pointerdown(ev(520,360));board.listeners.pointermove(ev(640,420));board.listeners.pointerup(ev(640,420));
+  assert.equal(evaluate('scene.objects.at(-1).x'),640);
+  const art=evaluate('mapItemImage("'+key+'")');
+  assert.equal(decodeURIComponent(art.data.split(',')[1]),source.innerHTML);
+  for(const show of [true,false]){
+   imageDraws.length=0;evaluate('draw('+show+')');assert(imageDraws.some(args=>args[0]===art));
+  }
+  get('undo').click();get('undo').click();
+ }
+ console.log('PASS: all 8 sidebar items retain identical artwork on drop, move and PNG.');
  console.log('PASS: sidebar survivor and generator drag, unique survivor, off-board cancel, undo and click fallback.');
 }
 // Test crypto and user isolation with a memory stand-in for IndexedDB transactions.
