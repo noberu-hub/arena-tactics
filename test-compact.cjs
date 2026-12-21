@@ -151,25 +151,40 @@ assert.equal(evaluate('survivorKeys.map(k=>survivorPortraits[k].assetFile).lengt
 console.log('PASS: survivor portraits, progress meter toggle (default OFF), hidden map coordinate labels.');
 console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, corrected For the People, map vector labels, original desert two-pallet tiles.');
 
-// Named saves: preserve the legacy slot, independently snapshot complete boards,
-// reject duplicate names, restore/undo, overwrite, rename and delete safely.
-evaluate("scene.map='blank';scene.objects=[{id:'legacy',type:'gen',x:120,y:140,progress:5}];scene.lines=[];localStorage.setItem(legacyPlanKey,JSON.stringify(snapshot()))");
-get('save').click();assert(get('planDialog').open);assert.equal(evaluate('getSavedPlans().length'),1);
-assert.equal(evaluate('getSavedPlans()[0].name'),'以前の保存作戦');
-assert(store['nobel-tactics-v1']);
-evaluate("scene.objects[0].progress=25;scene.survivorStates.s1.health='injured'");
-get('planName').value='初動作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),2);
-const aID=evaluate("getSavedPlans().find(p=>p.name==='初動作戦').id");
-evaluate("scene.objects[0].progress=80;scene.survivorStates.s1.health='down'");
-get('planName').value='初動作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),2);
-get('planName').value='終盤作戦';get('planCreate').click();assert.equal(evaluate('getSavedPlans().length'),3);
-evaluate("activePlanId="+JSON.stringify(aID));get('planLoad').click();
-assert(!get('planDialog').open);assert.equal(evaluate('scene.objects[0].progress'),25);assert.equal(evaluate('scene.survivorStates.s1.health'),'injured');
-get('undo').click();assert.equal(evaluate('scene.objects[0].progress'),80);
-get('load').click();evaluate("activePlanId="+JSON.stringify(aID));get('planOverwrite').click();
-assert.equal(evaluate("getSavedPlans().find(p=>p.id===activePlanId).state.objects[0].progress"),80);
-get('planName').value='新しい名前';get('planRename').click();assert.equal(evaluate("getSavedPlans().find(p=>p.id===activePlanId).name"),'新しい名前');
-get('planDelete').click();assert.equal(evaluate('getSavedPlans().length'),2);
-evaluate("activePlanId='legacy-v1'");get('planDelete').click();assert.equal(evaluate('getSavedPlans().length'),1);assert(!evaluate("getSavedPlans().some(p=>p.id==='legacy-v1')"));
-get('planClose').click();get('load').click();assert.equal(evaluate('getSavedPlans().length'),1);
-console.log('PASS: named plan save/load, legacy migration, independent snapshots, duplicate prevention, undo, overwrite, rename, delete, reopen.');
+// Test crypto and user isolation with a memory stand-in for IndexedDB transactions.
+(async()=>{
+ Object.assign(context,{crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder});
+ context.localStorage.removeItem=k=>delete store[k];
+ const records=new Map();
+ context.memoryRecord=async(k,update)=>{if(update)records.set(k,update(records.get(k)));return records.get(k)};
+ evaluate("record=memoryRecord;scene.map='blank';scene.objects=[{id:'legacy',type:'gen',x:120,y:140,progress:5}];scene.lines=[];localStorage.setItem(legacyPlanKey,JSON.stringify(snapshot()))");
+ const enter=async(pass,create=false,quick=false)=>{
+  get(quick?'load':'save').click();if(create)get('gateSwitch').click();
+  get('passphrase').value=get('passAgain').value=pass;
+  await evaluate('unlockPlans('+quick+')');
+ };
+ const act=a=>evaluate("changePlan('"+a+"')");
+ await enter('testing-1',true);assert.equal(evaluate('vault.plans.length'),0);
+ await act('migrate');assert(!store['nobel-tactics-v1']);
+ evaluate("scene.objects[0].progress=25;scene.survivorStates.s1.health='injured';applyPhoto('data:image/jpeg;base64,YQ==')");
+ get('players').children[0].click();board.listeners.pointerdown(ev(180,200));board.listeners.pointerup(ev(180,200));
+ for(const [x,y] of [[120,140],[180,200]]){
+  board.listeners.pointerdown(ev(x,y));board.listeners.pointermove(ev(x+40,y));board.listeners.pointerup(ev(x+40,y));
+ }
+ assert.equal(evaluate('scene.objects.map(o=>o.x).join()'),'160,220');
+ get('planName').value='初動作戦';await act('create');await act('create');assert.equal(evaluate('vault.plans.length'),2);
+ assert(!JSON.stringify([...records],(_,v)=>v instanceof ArrayBuffer?Buffer.from(v).toString():v).includes('初動作戦'));
+ get('planClose').click();assert(!evaluate('vault'));assert.equal(get('planList').children.length,0);
+ get('photoRemove').click();assert(!evaluate('scene.background'));evaluate('scene.objects[0].progress=80');
+ await enter('testing-2');assert(!evaluate('vault'));get('planClose').click();
+ await enter('testing-2',true);assert.equal(evaluate('vault.plans.length'),0);get('planClose').click();
+ await enter('testing-1',false,true);assert(!get('planDialog').open);assert(evaluate('scene.background'));
+ assert.equal(evaluate('scene.objects[0].progress'),25);assert.equal(evaluate('scene.survivorStates.s1.health'),'injured');
+ get('undo').click();assert.equal(evaluate('scene.objects[0].progress'),80);
+ await enter('testing-1');evaluate('activePlanId=vault.recent');await act('overwrite');
+ assert.equal(evaluate('vault.plans[0].state.objects[0].progress'),80);
+ get('planName').value='新しい名前';await act('rename');assert.equal(evaluate('vault.plans[0].name'),'新しい名前');
+ await act('delete');assert.equal(evaluate('vault.plans.length'),1);
+ evaluate('activePlanId=vault.recent');await act('load');assert.equal(evaluate('scene.objects[0].progress'),5);
+ console.log('PASS: photo drag, isolated encrypted saves, legacy migration, quick resume, duplicate prevention, undo, overwrite, rename, delete, reopen.');
+})().catch(e=>{console.error(e);process.exitCode=1});
