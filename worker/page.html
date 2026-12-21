@@ -286,17 +286,26 @@ header button,header select{padding:8px 11px}
 .leftbar .gen-heading h2{margin:0}
 #genMeterToggle{padding:4px 7px;min-width:47px;font-size:11px;font-weight:700;color:#b8c4d3}
 #genMeterToggle[aria-pressed="true"]{color:#9fe9cb;background:#183e35;border-color:#528e78}
+#planControls{border:0;padding:0;margin:0;min-width:0}#planDialog [hidden],#photoRemove[hidden]{display:none!important}
+#photoZone button,#endUse{width:100%}#photoZone small{display:block;font-size:11px;color:#bfccdf;line-height:1.6;margin:5px 0}
+.photo-over{outline:3px dashed #75c7ff;outline-offset:-4px}#gateSwitch,#endUse{margin-top:10px}#gateSwitch{color:#9cd6ff}#planGate .plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 </style></head><body>
 <header><div><h1>Arena TACTICS</h1><small>Dead by Daylight 非公式作戦盤</small></div><div class="match-selects"><select id="killerSelect" aria-label="対戦キラー"><option value="">キラーを選択</option><option value="Nurse">ナース</option><option value="Blight">ブライト</option><option value="Hillbilly">ヒルビリー</option><option value="Dark-Lord">ドラキュラ（ダークロード）</option><option value="Ghoul">グール</option><option value="Spirit">スピリット</option><option value="Oni">鬼</option><option value="Mastermind">ウェスカー（マスターマインド）</option><option value="Nightmare">ナイトメア</option><option value="Clown">クラウン</option><option value="Demogorgon">デモゴルゴン</option><option value="Cenobite">セノバイト</option><option value="Unknown">アンノウン</option><option value="Doctor">ドクター</option><option value="Wraith">レイス</option></select><select id="map" aria-label="マップ"><option value="coal">コールタワー（時計回り90°）</option><option value="suffocation">サファケーション・ピット</option><option value="bloodlodge">ブラッドロッジ</option><option value="azarov">アザロフの休憩所</option><option value="wreckers">レッカーズヤード</option><option value="wretched">レッチドショップ</option><option value="ormond">オーモンド湖採掘場</option><option value="desert">死の砂漠（180°回転）</option><option value="saloon180">死んだ犬の酒場（1階・2階）</option><option value="blank">空白マップ</option></select><select id="coalView" aria-label="マップの表示形式" title="自分の画面だけ表示形式を切り替え"><option value="diagram">概略図</option><option value="photo">写真マップ</option></select></div><div class="spacer"></div><button id="roomButton">共同編集</button><button id="save">作戦保存</button><button id="load">読込</button><button id="export" class="primary">PNG出力</button></header>
 <div class="toolbar"><button data-tool="select" class="active">↖ 選択・移動</button><button data-tool="pen">✎ ペン</button><button data-tool="arrow">➚ 矢印</button><button data-tool="erase">消しゴム</button><div class="sep"></div><div class="swatches" id="colors" aria-label="描画色"></div><select id="width" aria-label="線の太さ"><option value="3">細</option><option value="5" selected>中</option><option value="9">太</option></select><div class="sep"></div><button id="undo" title="Ctrl+Z">↶ 戻す</button><button id="redo" title="Ctrl+Y">↷ やり直す</button><button id="del" title="選択したアイコンを削除（Deleteキー）">選択した駒を削除</button><button id="clear">全消去</button></div>
-<div class="layout"><aside class="leftbar" aria-label="配置アイコン"><h2>プレイヤー</h2><div class="palette" id="players"></div><section class="gen-panel" aria-label="発電機管理"><div class="gen-count"><h2>発電機の設置数</h2><div class="gen-controls"><button id="genMinus" aria-label="発電機を1台減らす">−</button><input id="genCount" type="number" min="0" max="30" step="1" aria-label="発電機の台数"><button id="genPlus" aria-label="発電機を1台増やす">＋</button><button id="genSeven">7台</button></div><div class="gen-summary" id="genSummary" aria-live="polite"></div></div><div><div class="gen-edit-top"><div class="gen-heading"><h2>修理進捗</h2><button id="genMeterToggle" type="button" aria-pressed="false" aria-label="マップ上の発電機メーター表示" title="マップ上の発電機メーター表示を切り替え">OFF</button></div><select id="genSelect" aria-label="編集する発電機"></select></div><div class="gen-progress-row"><input type="range" id="genProgress" min="0" max="100" step="1" aria-label="修理進捗（パーセント）"><output id="genPercent" for="genProgress">—</output></div><div class="gen-shortcuts"><button data-progress="0">0%</button><button data-progress="25">25%</button><button data-progress="50">50%</button><button data-progress="75">75%</button><button data-progress="99">99%</button><button data-progress="100">100%</button></div></div></section><h2>マップアイテム</h2><div class="palette" id="items"></div><h2>カスタムマップ</h2><button id="import" style="width:100%">背景画像を追加</button><input class="file" id="image" type="file" accept="image/*"><div class="selectedInfo" id="info">アイコンを選んでマップをクリック → そのままドラッグで移動できます。</div></aside><main class="work"><div class="board-help"><span>中央ドラッグで移動</span><span>修理進捗をONにすると外周で調整</span><span>右上の▽で状態・左下の▽でフック</span><span>右クリックで削除</span><span>Ctrl+Zで元に戻す</span><strong id="selectionLabel">選択なし</strong></div><div class="mapstage"><div class="mapframe"><canvas id="board" width="900" height="740" tabindex="0" aria-label="DBD作戦盤。中央ドラッグで駒の移動、修理進捗をONにして発電機の外周で進捗調整、右クリックまたはDeleteで削除"></canvas><div id="survivorLayer" class="survivor-layer" aria-label="配置済みサバイバーの状態"></div><div id="presenceLayer" class="presence-layer" aria-hidden="true"></div></div></div><div class="legend" id="coalLegend"><span><i style="background:#9a83be"></i>固有建築</span><span><i style="background:#c17d9f"></i>小屋</span><span><i style="background:#4b8bc1"></i>ランダムエリア</span><span><i style="background:#4a9d70"></i>ジャングル</span><span><i style="background:#73d7bb"></i>発電機</span></div></main><aside class="rightbar" aria-label="パーク管理"><section class="perk-panel" aria-label="サバイバーのパーク"><h2>サバイバーのパーク</h2><div id="killerMapInfo" class="perk-map-info"></div><div id="killerLoadout" class="killer-loadout"></div><div class="perk-rule" id="perkRule"></div><div id="perkTeam" class="perk-team"></div><p class="perk-note">＋で選択・変更／右クリックで解除／アイコンにカーソルを合わせると効果を表示</p><div id="perkSideDetail" class="perk-side-detail" aria-live="polite">パークの効果がここに表示されます。</div></section><div class="status-panel"><div class="status" id="status">コールタワー：発電機7台を仮配置しました。ドラッグで位置を調整できます。</div></div><details class="help-details"><summary>操作・マップについて</summary><div class="note">配置：左のアイコンを選んでマップをクリック（Shiftで連続配置） ／ 移動：アイコンを左ドラッグ ／ 削除：アイコンを右クリック、または選択してDeleteキー。ペン・矢印・消しゴムは上のツールから選択。<br>発電機はクリックして選択するか、左側の一覧から選んで修理進捗を変更できます。台数を減らすと最後に追加した発電機から削除します。<br>追加マップは提供された参考図です。初期発電機位置は練習用の仮配置です。実際の生成位置や向きは異なります。マップ上のサバイバーの横にある小さな欄で、健康状態・フック段階・フックゲージ進捗を編集できます。マップ切替後も状態は保持されます。作戦保存はこのブラウザ内の1枠です。</div></details></aside></div>
+<div class="layout"><aside class="leftbar" aria-label="配置アイコン"><h2>プレイヤー</h2><div class="palette" id="players"></div><section class="gen-panel" aria-label="発電機管理"><div class="gen-count"><h2>発電機の設置数</h2><div class="gen-controls"><button id="genMinus" aria-label="発電機を1台減らす">−</button><input id="genCount" type="number" min="0" max="30" step="1" aria-label="発電機の台数"><button id="genPlus" aria-label="発電機を1台増やす">＋</button><button id="genSeven">7台</button></div><div class="gen-summary" id="genSummary" aria-live="polite"></div></div><div><div class="gen-edit-top"><div class="gen-heading"><h2>修理進捗</h2><button id="genMeterToggle" type="button" aria-pressed="false" aria-label="マップ上の発電機メーター表示" title="マップ上の発電機メーター表示を切り替え">OFF</button></div><select id="genSelect" aria-label="編集する発電機"></select></div><div class="gen-progress-row"><input type="range" id="genProgress" min="0" max="100" step="1" aria-label="修理進捗（パーセント）"><output id="genPercent" for="genProgress">—</output></div><div class="gen-shortcuts"><button data-progress="0">0%</button><button data-progress="25">25%</button><button data-progress="50">50%</button><button data-progress="75">75%</button><button data-progress="99">99%</button><button data-progress="100">100%</button></div></div></section><h2>マップアイテム</h2><div class="palette" id="items"></div><div id="photoZone"><h2>カスタムマップ</h2><button id="import">写真を選ぶ</button><input class="file" id="image" type="file" accept="image/*"><small>画像を Ctrl + V で貼り付け<br>または盤面にドロップ</small><button id="photoRemove" hidden>背景写真を外す</button></div><button id="endUse">利用終了</button><div class="selectedInfo" id="info">アイコンを選んでマップをクリック → そのままドラッグで移動できます。</div></aside><main class="work"><div class="board-help"><span>中央ドラッグで移動</span><span>修理進捗をONにすると外周で調整</span><span>右上の▽で状態・左下の▽でフック</span><span>右クリックで削除</span><span>Ctrl+Zで元に戻す</span><strong id="selectionLabel">選択なし</strong></div><div class="mapstage"><div class="mapframe"><canvas id="board" width="900" height="740" tabindex="0" aria-label="DBD作戦盤。中央ドラッグで駒の移動、修理進捗をONにして発電機の外周で進捗調整、右クリックまたはDeleteで削除"></canvas><div id="survivorLayer" class="survivor-layer" aria-label="配置済みサバイバーの状態"></div><div id="presenceLayer" class="presence-layer" aria-hidden="true"></div></div></div><div class="legend" id="coalLegend"><span><i style="background:#9a83be"></i>固有建築</span><span><i style="background:#c17d9f"></i>小屋</span><span><i style="background:#4b8bc1"></i>ランダムエリア</span><span><i style="background:#4a9d70"></i>ジャングル</span><span><i style="background:#73d7bb"></i>発電機</span></div></main><aside class="rightbar" aria-label="パーク管理"><section class="perk-panel" aria-label="サバイバーのパーク"><h2>サバイバーのパーク</h2><div id="killerMapInfo" class="perk-map-info"></div><div id="killerLoadout" class="killer-loadout"></div><div class="perk-rule" id="perkRule"></div><div id="perkTeam" class="perk-team"></div><p class="perk-note">＋で選択・変更／右クリックで解除／アイコンにカーソルを合わせると効果を表示</p><div id="perkSideDetail" class="perk-side-detail" aria-live="polite">パークの効果がここに表示されます。</div></section><div class="status-panel"><div class="status" id="status">コールタワー：発電機7台を仮配置しました。ドラッグで位置を調整できます。</div></div><details class="help-details"><summary>操作・マップについて</summary><div class="note">配置：左のアイコンを選んでマップをクリック（Shiftで連続配置） ／ 移動：アイコンを左ドラッグ ／ 削除：アイコンを右クリック、または選択してDeleteキー。ペン・矢印・消しゴムは上のツールから選択。<br>発電機はクリックして選択するか、左側の一覧から選んで修理進捗を変更できます。台数を減らすと最後に追加した発電機から削除します。<br>追加マップは提供された参考図です。初期発電機位置は練習用の仮配置です。実際の生成位置や向きは異なります。マップ上のサバイバーの横にある小さな欄で、健康状態・フック段階・フックゲージ進捗を編集できます。マップ切替後も状態は保持されます。作戦保存はこのブラウザ内の1枠です。</div></details></aside></div>
 <dialog id="planDialog" class="plan-dialog" aria-labelledby="planTitle">
 <div class="plan-heading"><h2 id="planTitle">作戦の保存・読込</h2><button id="planClose" type="button">閉じる</button></div>
-<p>配置・描画・発電機進捗・フック・パークなど、今の作戦を名前付きで保存できます。このブラウザだけに保存されます。</p>
+<fieldset id="planControls"><div id="planGate"><p id="gateHelp"></p>
+<label for="passphrase">合言葉</label><div class="plan-name-row"><input id="passphrase" autocomplete="off" type="password" maxlength="200" placeholder="8文字以上"></div>
+<div id="verifyPass" hidden><label for="passAgain">合言葉の確認</label><div class="plan-name-row"><input id="passAgain" type="password" autocomplete="off" maxlength="200"></div></div>
+<div class="plan-actions"><button id="quickOpen" class="primary">前回の作戦を開く</button><button id="unlock">一覧を開く</button></div>
+<button id="gateSwitch"></button><p>保存先はこのブラウザ専用です。合言葉を忘れたり、サイトデータを消したりすると復元できません。共用PCでは合言葉をブラウザに記憶させず、交代前に「利用終了」を押してください。</p></div>
+<div id="planPanel" hidden><button id="resumePlan" hidden>前回の作戦を開く</button> <button id="migratePlans" hidden>旧作戦を移す</button>
+<p>写真・配置・描画・パークをまとめて保存します。閉じると一覧がロックされます。交代前に「利用終了」で盤面を消してください。</p>
 <label for="planName">作戦名</label><div class="plan-name-row"><input id="planName" type="text" maxlength="80" autocomplete="off" placeholder="例：ナース戦・コールタワー初動"><button id="planCreate" class="primary" type="button">新規保存</button></div>
 <strong id="planCount">保存済みの作戦</strong><div id="planList" class="plan-list" aria-label="保存済みの作戦"></div>
 <div class="plan-actions"><button id="planLoad" type="button" disabled>読み込む</button><button id="planOverwrite" type="button" disabled>上書き保存</button><button id="planRename" type="button" disabled>名前変更</button><button id="planDelete" type="button" disabled>削除</button></div>
-<p id="planNotice" role="status" aria-live="polite"></p>
+</div></fieldset><p id="planNotice" role="status" aria-live="polite"></p>
 </dialog><div class="room-overlay" id="roomOverlay" hidden><section class="room-dialog" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
 <div class="room-head"><h2 id="roomTitle">共同編集ルーム</h2><button id="roomClose" aria-label="閉じる">閉じる</button></div>
 <p>同じルームのフレンドと盤面を共有します。招待用のコードを知っている人が編集できます。</p>
@@ -756,6 +765,7 @@ document.querySelectorAll('[data-progress]').forEach(b=>b.onclick=()=>setProgres
 function remember(old){history.push(old);if(history.length>40)history.shift();future=[];buttons()}
 function objectName(o){if(!o)return '駒';const name=o.type==='gen'?'発電機 '+(genList().indexOf(o)+1):defs[o.type]?.[0]||'アイコン';return name+(inSaloon2F(o)?'（2階）':'')}
 function buttons(){
+ $('photoRemove').hidden=!scene.background;
  $('undo').disabled=!history.length;$('redo').disabled=!future.length;
  const o=scene.objects.find(o=>o.id===selected);
  $('del').disabled=!o;$('selectionLabel').textContent=o?'選択中：'+objectName(o):'選択なし';genControls();renderSurvivorStates();renderPerks()
@@ -1346,30 +1356,165 @@ function switchMapTo(next,previousScene=null){
  status(next==='saloon180'?'死んだ犬の酒場：左側に拡大した2階にも直接配置・描画できます。':currentReference()?currentReference().name+'：発電機7台を仮配置しました。':'マップを変更しました。戻すボタンで前の作戦に戻れます。');
 }
 $('map').onchange=()=>switchMapTo($('map').value);
-$('import').onclick=()=>$('image').click();$('image').onchange=()=>{const f=$('image').files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{const im=new Image();im.onload=()=>{const temp=document.createElement('canvas'),s=Math.min(1,2400/Math.max(im.width,im.height));temp.width=Math.max(1,Math.round(im.width*s));temp.height=Math.max(1,Math.round(im.height*s));temp.getContext('2d').drawImage(im,0,0,temp.width,temp.height);const old=snapshot();delete scene.floorBoards;scene.map='blank';delete scene.coalClock;coalClockDrag=null;scene.background=temp.toDataURL('image/png');scene.objects=[];scene.lines=[];selected=null;$('map').value='blank';refreshBg();remember(old);draw();status('背景画像を追加しました。')};im.onerror=()=>status('画像を読み込めませんでした。');im.src=reader.result};reader.readAsDataURL(f);$('image').value=''};
-// Named plans are private to this browser; no server requests or room credentials are stored.
-const planStorageKey='arena-tactics-plans-v2',legacyPlanKey='nobel-tactics-v1';
-let activePlanId=null,planTrigger=null;
-function validPlanState(s){return s&&typeof s==='object'&&typeof s.map==='string'&&Array.isArray(s.objects)&&Array.isArray(s.lines)}
-function getSavedPlans(){
- const raw=localStorage.getItem(planStorageKey);
- if(raw!=null){
-  const data=JSON.parse(raw);
-  if(!Array.isArray(data)||data.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!validPlanState(p.state)))throw new Error('保存データを読み込めません。元データは変更していません。');
-  return data;
- }
- const old=localStorage.getItem(legacyPlanKey);
- if(old==null)return [];
- const state=JSON.parse(old);
- if(!validPlanState(state))throw new Error('以前の作戦を読み込めません。元データは変更していません。');
- const plans=[{id:'legacy-v1',name:'以前の保存作戦',updatedAt:null,state}];
- localStorage.setItem(planStorageKey,JSON.stringify(plans));
- return plans;
+let imageJob=0;
+function applyPhoto(data){
+ const old=snapshot(),[w,h]=boardSize();
+ const move=p=>{p.x=30+p.x*840/w;p.y=30+p.y*680/h};
+ if(scene.map!=='blank'){scene.objects.forEach(move);scene.lines.forEach(l=>l.points.forEach(move))}
+ delete scene.floorBoards;delete scene.saloonIntegrated;delete scene.saloonLayout;delete scene.coalClock;
+ scene.map='blank';scene.background=data;
+ genEditId=genEditBefore=null;apply(scene);remember(old);mode('select');
+ status('写真を背景にしました。発電機やサバイバーを選んで配置・移動できます。');
 }
-function savePlans(plans){localStorage.setItem(planStorageKey,JSON.stringify(plans))}
+async function importPhoto(file){
+ if(!file)return;
+ if(!/^image\/(jpeg|png|webp|gif|bmp|avif)$/i.test(file.type))return status('PNG・JPEG・WebPなどの画像を選んでください。');
+ if(file.size>32*1024*1024)return status('32MB以下の画像を選んでください。');
+ const job=++imageJob,session=room,start=bgToken,url=URL.createObjectURL(file);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  const temp=document.createElement('canvas'),ctx=temp.getContext('2d');
+  let data;
+  for(const [limit,q] of [[2100,.9],[1750,.84],[1400,.78],[1080,.72],[840,.65]]){
+   const scale=Math.min(1,limit/Math.max(im.naturalWidth,im.naturalHeight));
+   temp.width=Math.max(1,Math.round(im.naturalWidth*scale));temp.height=Math.max(1,Math.round(im.naturalHeight*scale));
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,temp.width,temp.height);ctx.drawImage(im,0,0,temp.width,temp.height);
+   data=temp.toDataURL('image/jpeg',q);
+   if(data.length<=650000)break;
+  }
+  if(job!==imageJob||start!==bgToken||session!==room)return;
+  if(!data.startsWith('data:image/jpeg;')||data.length>650000||JSON.stringify({...scene,background:data}).length>925000)return status('写真または描画が大きすぎます。画像を小さくしてください。');
+  if(room&&!confirm('この写真を共同編集ルームの全員に共有し、盤面の背景を変更しますか？'))return;
+  applyPhoto(data);
+ }catch{status('写真を読み込めませんでした。PNG・JPEGでお試しください。')}
+ finally{URL.revokeObjectURL(url)}
+}
+$('import').onclick=()=>$('image').click();
+$('image').onchange=()=>{const file=$('image').files[0];$('image').value='';importPhoto(file)};
+$('photoRemove').onclick=()=>{if(!scene.background||room&&!confirm('全員の盤面から背景写真を外しますか？'))return;const old=snapshot();scene.background=null;refreshBg();remember(old);draw();status('背景写真を外しました。')};
+function photoBlocked(){return $('planDialog').open||!$('roomOverlay').hidden||!!perkSlot}
+window.addEventListener('paste',e=>{
+ if(photoBlocked()||e.target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName))return;
+ const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
+ if(file){e.preventDefault();importPhoto(file)}
+});
+for(const zone of [c,$('photoZone')]){
+ zone.addEventListener('dragover',e=>{if(!photoBlocked()&&Array.from(e.dataTransfer?.types||[]).includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';zone.classList.add('photo-over')}});
+ zone.addEventListener('dragleave',()=>zone.classList.remove('photo-over'));
+ zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('photo-over');if(!photoBlocked())importPhoto(e.dataTransfer?.files?.[0])});
+}
+// The passphrase and plan list never enter the room state. Only the visible scene is shared.
+const planStorageKey='arena-tactics-plans-v2',legacyPlanKey='nobel-tactics-v1';
+let vault=null,activePlanId=null,planTrigger=null,planEpoch=0,planBusy=false,saveIntent=false,creatingVault=false,dbReady;
+function validPlanState(s){return s&&typeof s==='object'&&typeof s.map==='string'&&Array.isArray(s.objects)&&Array.isArray(s.lines)}
 function planMessage(t){$('planNotice').textContent=t}
-function planMapName(state){return state.map==='coal'?'コールタワー':state.map==='blank'?'空白マップ':state.map==='saloon'?'旧・死んだ犬の酒場':referenceMaps[state.map]?.name||state.map}
+function planDB(){
+ if(!dbReady)dbReady=new Promise((resolve,reject)=>{
+  const req=indexedDB.open('arena-private-plans',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('saves');
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ }).catch(e=>{dbReady=null;throw e});
+ return dbReady;
+}
+async function record(id,update){
+ const db=await planDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('saves',update?'readwrite':'readonly'),store=tx.objectStore('saves'),req=store.get(id);
+  let value,error;
+  req.onsuccess=()=>{try{value=req.result;if(update){value=update(value);store.put(value,id)}}catch(e){error=e;tx.abort()}};
+  tx.oncomplete=()=>resolve(value);tx.onabort=()=>reject(error||tx.error||Error());
+ });
+}
+async function vaultAccess(pass){
+ const salt=await record('salt',existing=>existing||crypto.getRandomValues(new Uint8Array(16)));
+ const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,512);
+ const id=Array.from(new Uint8Array(bits,0,32),n=>n.toString(16).padStart(2,'0')).join('');
+ const key=await crypto.subtle.importKey('raw',bits.slice(32),'AES-GCM',false,['encrypt','decrypt']);
+ return {id,key,revision:0,plans:[],recent:null};
+}
+async function persist(v,plans,recent){
+ const iv=crypto.getRandomValues(new Uint8Array(12)),revision=v.revision+1;
+ const bytes=new TextEncoder().encode(JSON.stringify({plans,recent}));
+ const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},v.key,bytes);
+ await record(v.id,prev=>{
+  if((prev?.revision||0)!==v.revision)throw Error('conflict');
+  return {iv,data,revision};
+ });
+ Object.assign(v,{revision,plans,recent});
+}
+async function readVault(pass,create){
+ const v=await vaultAccess(pass),saved=await record(v.id);
+ if(create){
+  if(saved)throw Error('exists');
+  await persist(v,[],null);
+ }else{
+  if(!saved)throw Error('locked');
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:saved.iv},v.key,saved.data);
+  const {plans,recent}=JSON.parse(new TextDecoder().decode(raw));
+  if(!Array.isArray(plans)||plans.some(p=>!validPlanState(p.state)))throw Error();
+  Object.assign(v,{plans,recent,revision:saved.revision});
+ }
+ return v;
+}
+function resetVault(){
+ planEpoch++;vault=null;activePlanId=null;planBusy=false;
+ for(const id of ['passphrase','passAgain','planName'])$(id).value='';
+ $('planList').replaceChildren();$('planCount').textContent='';$('planPanel').hidden=true;$('planGate').hidden=false;
+ $('resumePlan').textContent='前回の作戦を開く';planMessage('');$('planControls').disabled=false;
+}
+function setGate(create){
+ creatingVault=create;$('verifyPass').hidden=!create;$('passAgain').value='';
+ $('gateSwitch').textContent=create?'作成済みの保存先を開く':'初めて使う方は保存先を作成';
+ $('unlock').textContent=create?'保存先を作成':'一覧を開く';
+ $('quickOpen').hidden=create||saveIntent;
+ $('gateHelp').textContent=create?'自分専用の合言葉を8文字以上で設定してください。忘れると復元できません。':'このブラウザに保存した作戦を開きます。合言葉は他の人に教えないでください。';
+ planMessage('');$('passphrase').focus();
+}
+function openPlans(save){
+ resetVault();saveIntent=save;planTrigger=save?$('save'):$('load');
+ $('planTitle').textContent=save?'作戦保存':'作戦の読込';
+ $('planDialog').showModal();setGate(false);
+}
+async function protectedAction(fn){
+ if(planBusy)return;
+ const epoch=planEpoch;planBusy=true;$('planControls').disabled=true;
+ try{await fn(()=>epoch===planEpoch)}
+ catch(e){if(epoch===planEpoch)planMessage(({locked:'合言葉に対応する保存先がありません。このブラウザで作成した合言葉を確認してください。',exists:'この合言葉は使用済みです。別の合言葉を設定してください。',conflict:'別のタブで変更されました。一度閉じて開き直してください。',large:'共同編集で扱えるサイズを超えています。退出してから開いてください。'})[e.message]||(e.name==='QuotaExceededError'?'端末の保存容量が不足しています。':'保存先を開けないか、操作に失敗しました。ブラウザのサイトデータ設定を確認してください。'))}
+ finally{if(epoch===planEpoch){planBusy=false;$('planControls').disabled=false}}
+}
+function unlockPlans(quick=false){
+ const pass=$('passphrase').value;
+ if(pass.trim().length<8)return planMessage('合言葉は8文字以上で入力してください。');
+ if(creatingVault&&pass!==$('passAgain').value)return planMessage('確認用の合言葉が一致しません。');
+ const create=creatingVault;
+ return protectedAction(async current=>{
+  planMessage('保存先を開いています…');
+  const v=await readVault(pass,create);if(!current())return;
+  vault=v;$('passphrase').value=$('passAgain').value='';$('planPanel').hidden=false;$('planGate').hidden=true;
+  renderPlans(v.plans);planMessage(create?'保存先を作成しました。作戦名を入力して保存してください。':'');
+  if(quick&&v.recent)await loadPrivate(v,v.recent,current);
+ });
+}
+function hasLegacy(){try{return !!(localStorage.getItem(planStorageKey)||localStorage.getItem(legacyPlanKey))}catch{return false}}
+async function migratePrivate(v,current){
+ if(!confirm('このブラウザの旧形式の作戦を、今の保存先にまとめて移します。ご自身の作戦だけが保存されたブラウザで実行してください。移行しますか？'))return;
+ const raw=localStorage.getItem(planStorageKey),legacy=localStorage.getItem(legacyPlanKey);
+ const old=raw?JSON.parse(raw):legacy?[{name:'以前の保存作戦',state:JSON.parse(legacy),updatedAt:null}]:[];
+ if(raw&&legacy&&!old.some(p=>JSON.stringify(p.state)===JSON.stringify(JSON.parse(legacy))))old.push({name:'以前の保存作戦',state:JSON.parse(legacy),updatedAt:null});
+ if(!Array.isArray(old)||old.some(p=>typeof p.name!=='string'||!validPlanState(p.state)))throw Error();
+ const plans=[...v.plans];
+ for(const p of old){
+  let name=p.name,i=2;while(plans.some(x=>x.name===name))name=p.name.slice(0,70)+' ('+(i++)+')';
+  plans.push({...p,id:crypto.randomUUID(),name});
+ }
+ await persist(v,plans,v.recent||plans[0]?.id||null);
+ if(localStorage.getItem(planStorageKey)===raw&&localStorage.getItem(legacyPlanKey)===legacy){localStorage.removeItem(planStorageKey);localStorage.removeItem(legacyPlanKey)}
+ if(current()){renderPlans(plans);planMessage('旧形式の作戦を移しました。')}
+}
+function planMapName(state){return state.background?'写真マップ':state.map==='coal'?'コールタワー':state.map==='blank'?'空白マップ':state.map==='saloon'?'旧・死んだ犬の酒場':referenceMaps[state.map]?.name||state.map}
 function renderPlans(plans){
+ $('resumePlan').hidden=!vault?.recent;$('migratePlans').hidden=!hasLegacy();
  const list=$('planList');list.replaceChildren();
  $('planCount').textContent='保存済みの作戦（'+plans.length+'件）';
  if(!plans.some(p=>p.id===activePlanId))activePlanId=null;
@@ -1378,20 +1523,11 @@ function renderPlans(plans){
   btn.setAttribute('aria-pressed',String(p.id===activePlanId));
   const title=document.createElement('strong');title.textContent=p.name;
   const meta=document.createElement('small');meta.textContent=planMapName(p.state)+(p.updatedAt?' ・ '+new Date(p.updatedAt).toLocaleString('ja-JP'):' ・ 以前の保存');
-  btn.append(title,meta);btn.onclick=()=>withPlans(latest=>{activePlanId=p.id;$('planName').value=p.name;renderPlans(latest);planMessage('選択中：'+p.name)});
+  btn.append(title,meta);btn.onclick=()=>{if(!vault||planBusy)return;activePlanId=p.id;$('planName').value=p.name;renderPlans(vault.plans);planMessage('')};
   list.append(btn);
  }
  if(!plans.length){const msg=document.createElement('p');msg.className='plan-empty';msg.textContent='まだ保存された作戦はありません。作戦名を入力して新規保存してください。';list.append(msg)}
  for(const id of ['planLoad','planOverwrite','planRename','planDelete'])$(id).disabled=!activePlanId;
-}
-function withPlans(action){
- try{action(getSavedPlans())}catch(e){planMessage(e?.name==='QuotaExceededError'?'ブラウザの保存容量が不足しています。不要な作戦を削除するか、PNG出力してください。':'作戦データを処理できませんでした。元の保存データを確認してください。');}
-}
-function openPlans(saveMode){
- planTrigger=saveMode?$('save'):$('load');activePlanId=null;$('planName').value='';planMessage('');
- renderPlans([]);$('planDialog').showModal();
- withPlans(plans=>renderPlans(plans));
- (saveMode?$('planName'):$('planClose')).focus();
 }
 function readPlanName(plans,exceptId=null){
  const name=$('planName').value.trim();
@@ -1399,43 +1535,57 @@ function readPlanName(plans,exceptId=null){
  if(plans.some(p=>p.name===name&&p.id!==exceptId)){planMessage('同じ名前の作戦があります。別の名前にするか、その作戦を選択して上書きしてください。');return null}
  return name;
 }
+async function loadPrivate(v,id,current){
+ const p=v.plans.find(p=>p.id===id);if(!p)return;
+ const session=room;
+ if(session&&JSON.stringify(p.state).length>925000)throw Error('large');
+ if(session&&!confirm('写真を含むこの作戦の盤面がルーム全員に共有されます。読み込みますか？'))return;
+ if(v.recent!==id)await persist(v,v.plans,id);
+ if(!current()||room!==session)return;
+ const before=snapshot();
+ try{apply(p.state);remember(before);mode('select')}catch(e){apply(before);throw e}
+ $('planDialog').close();status('作戦を読み込みました。');
+}
 function changePlan(action){
- withPlans(plans=>{
-  const old=plans.find(p=>p.id===activePlanId);
-  if(action==='create'){
-   const name=readPlanName(plans);if(!name)return;
-   const id=globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-   savePlans([...plans,{id,name,updatedAt:new Date().toISOString(),state:snapshot()}]);activePlanId=id;
-   renderPlans(getSavedPlans());planMessage('「'+name+'」を保存しました。');status('「'+name+'」を保存しました。');return;
-  }
-  if(!old){renderPlans(plans);planMessage('作戦を選択してください。');return}
-  if(action==='load'){
-   if(room&&!confirm('この作戦を読み込むと、共同編集ルームの全員の盤面が切り替わります。読み込みますか？'))return;
-   const before=snapshot();
-   try{apply(old.state);remember(before);mode('select')}catch(e){apply(before);throw e}
-   $('planDialog').close();status('「'+old.name+'」を読み込みました。');return;
-  }
+ const v=vault;if(!v)return;
+ return protectedAction(async current=>{
+  const old=v.plans.find(p=>p.id===activePlanId);
+  if(action==='load')return loadPrivate(v,activePlanId,current);
+  if(action==='migrate')return migratePrivate(v,current);
+  if(!old&&action!=='create')return;
+  let plans=v.plans,recent=v.recent,id=activePlanId;
+  const updatedAt=new Date().toISOString();
   if(action==='delete'){
-   if(!confirm('「'+old.name+'」を削除しますか？ この操作は元に戻せません。'))return;
-   savePlans(plans.filter(p=>p.id!==old.id));activePlanId=null;$('planName').value='';renderPlans(getSavedPlans());planMessage('「'+old.name+'」を削除しました。');return;
-  }
-  if(action==='overwrite'){
+   if(!confirm('「'+old.name+'」を削除しますか？ 元には戻せません。'))return;
+   plans=plans.filter(p=>p.id!==id);if(id===recent)recent=plans[0]?.id||null;id=null;
+  }else if(action==='overwrite'){
    if(!confirm('「'+old.name+'」を現在の盤面で上書きしますか？'))return;
-   savePlans(plans.map(p=>p.id===old.id?{...p,updatedAt:new Date().toISOString(),state:snapshot()}:p));$('planName').value=old.name;renderPlans(getSavedPlans());planMessage('「'+old.name+'」を上書きしました。');return;
+   plans=plans.map(p=>p===old?{...p,updatedAt,state:snapshot()}:p);recent=id;
+  }else{
+   const name=readPlanName(plans,action==='rename'?id:null);if(!name)return;
+   if(action==='rename')plans=plans.map(p=>p===old?{...p,name,updatedAt}:p);
+   else{recent=id=crypto.randomUUID();plans=[{id,name,updatedAt,state:snapshot()},...plans]}
   }
-  if(action==='rename'){
-   const name=readPlanName(plans,old.id);if(!name)return;
-   savePlans(plans.map(p=>p.id===old.id?{...p,name,updatedAt:new Date().toISOString()}:p));$('planName').value=name;renderPlans(getSavedPlans());planMessage('作戦名を「'+name+'」に変更しました。');
-  }
+  await persist(v,plans,recent);if(!current())return;
+  activePlanId=id;$('planName').value=plans.find(p=>p.id===id)?.name||'';
+  renderPlans(plans);planMessage(action==='delete'?'削除しました。':'このブラウザに暗号化して保存しました。');
  });
 }
 $('save').onclick=()=>openPlans(true);$('load').onclick=()=>openPlans(false);
 $('planClose').onclick=()=>$('planDialog').close();
-$('planDialog').addEventListener('close',()=>{planTrigger?.focus();planTrigger=null});
-$('planName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();changePlan('create')}};
-for(const [id,action] of [['planCreate','create'],['planLoad','load'],['planOverwrite','overwrite'],['planRename','rename'],['planDelete','delete']])$(id).onclick=()=>changePlan(action);
-window.addEventListener('storage',e=>{if(e.key===planStorageKey&&$('planDialog').open)withPlans(plans=>renderPlans(plans))});
-$('export').onclick=()=>{if(coalPhotoActive()&&mapPhotoSpec()?.src&&!(getCoalPhoto()?.complete&&getCoalPhoto()?.naturalWidth)){status('写真マップの読み込み完了後にPNG出力してください。');return}if(genList().length&&!(generatorImage().complete&&generatorImage().naturalWidth)){status('発電機アイコンの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!(coalPhotoActive()&&mapPhotoSpec()?.src)&&ref.src&&(!im?.complete||!im.naturalWidth)){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(referenceMaps.saloon2f.src&&(!floor?.complete||!floor.naturalWidth)){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
+$('planDialog').addEventListener('close',()=>{resetVault();planTrigger?.focus();planTrigger=null});
+$('unlock').onclick=()=>unlockPlans();$('quickOpen').onclick=()=>unlockPlans(true);
+$('resumePlan').onclick=()=>{if(vault){activePlanId=vault.recent;changePlan('load')}};
+$('gateSwitch').onclick=()=>setGate(!creatingVault);
+for(const id of ['passphrase','passAgain'])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(creatingVault&&id==='passphrase')$('passAgain').focus();else unlockPlans(!saveIntent&&!creatingVault)}};
+$('planName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();changePlan('create')}};
+for(const [id,action] of [['planCreate','create'],['planLoad','load'],['planOverwrite','overwrite'],['planRename','rename'],['planDelete','delete'],['migratePlans','migrate']])$(id).onclick=()=>changePlan(action);
+window.addEventListener('pagehide',()=>{if($('planDialog').open)$('planDialog').close();resetVault()});
+$('endUse').onclick=()=>{
+ if(!confirm('未保存の変更とこの画面の操作履歴を消して初期画面に戻ります。保存済みの作戦は残ります。共同編集ルームの盤面は他の参加者に残ります。終了しますか？'))return;
+ imageJob++;resetVault();if(room)$('roomLeave').click();location.replace('/');
+};
+$('export').onclick=()=>{if(scene.background&&!bg){status('写真を読み込み中です。');return}if(coalPhotoActive()&&mapPhotoSpec()?.src&&!(getCoalPhoto()?.complete&&getCoalPhoto()?.naturalWidth)){status('写真マップの読み込み完了後にPNG出力してください。');return}if(genList().length&&!(generatorImage().complete&&generatorImage().naturalWidth)){status('発電機アイコンの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!(coalPhotoActive()&&mapPhotoSpec()?.src)&&ref.src&&(!im?.complete||!im.naturalWidth)){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(referenceMaps.saloon2f.src&&(!floor?.complete||!floor.naturalWidth)){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
 // The supplied sheets are the source of truth; icon positions follow their original row-major order.
 const emptyBuild=()=>Array.from({length:4},()=>Array(4).fill(null));
 let perkSlot=null,perkSignature='',perkTrigger=null;
