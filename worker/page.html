@@ -1144,7 +1144,7 @@ function base(){
  }
  if(scene.map==='coal'&&!bg){if(coalPhotoActive())drawCoalPhoto();else coalMap();return}rect(0,0,900,740,'#242832');rect(28,25,844,690,'#eeece4','#515760',5);g.save();g.beginPath();g.rect(30,27,840,686);g.clip();if(bg){const scale=Math.min(840/bg.width,686/bg.height),w=bg.width*scale,h=bg.height*scale;g.drawImage(bg,450-w/2,370-h/2,w,h);g.restore();return}g.strokeStyle='#ccc9c1';g.lineWidth=1;g.setLineDash([4,5]);for(let x=30;x<870;x+=105){g.beginPath();g.moveTo(x,27);g.lineTo(x,713);g.stroke()}for(let y=27;y<713;y+=98){g.beginPath();g.moveTo(30,y);g.lineTo(870,y);g.stroke()}g.setLineDash([]);g.restore()}
 function strokeLine(line){const p=line.points;if(p.length<2)return;g.strokeStyle=line.color;g.fillStyle=line.color;g.lineWidth=line.width;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)g.lineTo(p[i].x,p[i].y);g.stroke();if(line.type==='arrow'){const a=p[p.length-2],b=p[p.length-1],angle=Math.atan2(b.y-a.y,b.x-a.x),len=15+line.width;g.beginPath();g.moveTo(b.x,b.y);g.lineTo(b.x-len*Math.cos(angle-.52),b.y-len*Math.sin(angle-.52));g.lineTo(b.x-len*Math.cos(angle+.52),b.y-len*Math.sin(angle+.52));g.closePath();g.fill()}}
-function token(o,show=true){const d=defs[o.type],player=o.type==='killer'||o.type.startsWith('s'),r=player?21:17;
+function token(o,show=true){const d=defs[o.type],player=o.type==='killer'||o.type.startsWith('s'),r=player?21:19;
  if(o.type==='gen'){
    const p=progressOf(o),col=p===100?'#73e59b':'#73d7bb';g.save();g.shadowColor='#000a';g.shadowBlur=5;g.fillStyle=p===100?'#234d39':'#111b24';g.beginPath();g.arc(o.x,o.y,20,0,Math.PI*2);g.fill();g.shadowColor='transparent';g.strokeStyle='#75838d';g.lineWidth=3;g.stroke();if(genMetersVisible&&p>0){g.beginPath();g.arc(o.x,o.y,20,-Math.PI/2,-Math.PI/2+Math.PI*2*p/100);g.strokeStyle=col;g.lineWidth=4;g.stroke()}
    const art=generatorImage();
@@ -1162,6 +1162,9 @@ function token(o,show=true){const d=defs[o.type],player=o.type==='killer'||o.typ
  if(face&&face.complete&&face.naturalWidth){
   g.save();g.beginPath();g.arc(o.x,o.y,r-2,0,Math.PI*2);g.clip();if(isSurvivor){g.fillStyle='#20252e';g.fillRect(o.x-r,o.y-r,r*2,r*2);g.drawImage(face,o.x-r,o.y-r,r*2,r*2)}else g.drawImage(face,...portraitRect,o.x-r,o.y-r,r*2,r*2);g.restore();
   g.beginPath();g.arc(o.x,o.y,r,0,Math.PI*2);g.strokeStyle=isSurvivor?d[1]:'#f34b57';g.lineWidth=3;g.stroke()
+ }else if(!player&&Object.hasOwn(itemShapes,o.type)){
+  const art=mapItemImage(o.type);
+  if(art.complete&&art.naturalWidth)g.drawImage(art,o.x-16,o.y-16,32,32);
  }else label(d[2],o.x,o.y,player?19:16,player?'#18212c':d[1]);
  if(show&&selected===o.id){g.beginPath();g.arc(o.x,o.y,r+6,0,Math.PI*2);g.strokeStyle='#f2f5fa';g.lineWidth=2;g.setLineDash([4,3]);g.stroke();g.setLineDash([])}
  if(survivorKeys.includes(o.type)){
@@ -1205,11 +1208,17 @@ const itemShapes={
  chest:'<g stroke="#302018" stroke-width="1.1"><path d="M3 10l4-5h18l4 5v4H3z" fill="#c68b56" stroke="#e2b07f"/><rect x="3" y="13" width="26" height="14" rx="1.2" fill="#86522e" stroke="#d2a16c"/><path d="M4 17h24v3H4zm0 6h24v2H4z" fill="#b77b46" stroke="none"/><path d="M3 12h26v3H3zM4 26h24v2H4z" fill="#34383b" stroke="#c0b19b"/><path d="M4 12h3v14H4zm21 0h3v14h-3z" fill="#828489" stroke="#c7c5b6"/><rect x="13" y="13" width="6" height="8" rx="1" fill="#d6b56a"/><path d="M16 16v2" stroke="#41301c" stroke-width="2"/></g>'
 };
 function itemArt(key){return `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="item-pictogram" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="color:${defs[key][1]}">${['window','wall','gate'].includes(key)?'<g transform="scale(1.33333)">'+itemShapes[key]+'</g>':itemShapes[key]}</svg>`;}
-let genIconImage=null;
-function generatorImage(){
- if(!genIconImage){const im=new Image();genIconImage=im;im.onload=()=>draw();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(itemArt('gen'))}
- return genIconImage;
+const mapItemImages=new Map();
+function mapItemImage(key){
+ if(!mapItemImages.has(key)){
+  const im=new Image();
+  mapItemImages.set(key,im);
+  im.onload=()=>draw();
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(itemArt(key));
+ }
+ return mapItemImages.get(key);
 }
+function generatorImage(){return mapItemImage('gen')}
 let paletteDrag=null;
 function cancelPaletteDrag(){
  const d=paletteDrag;if(!d)return;
@@ -1260,7 +1269,7 @@ function enablePaletteDrag(button,key){
  });
  for(const name of ['pointercancel','lostpointercapture'])button.addEventListener(name,e=>{if(current(e)){blockClick=true;cancelPaletteDrag()}});
 }
-function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';if(survivorKeys.includes(key)){b.append(survivorArt(key));b.title=d[0]}else if(itemShapes[key]){b.innerHTML=itemArt(key);b.title=d[0]}else b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");enablePaletteDrag(b,key);b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
+function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';if(survivorKeys.includes(key)){b.append(survivorArt(key));b.title=d[0]}else if(itemShapes[key]){mapItemImage(key);b.innerHTML=itemArt(key);b.title=d[0]+'をドラッグして配置'}else b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");enablePaletteDrag(b,key);b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
 palette('players',['s1','s2','s3','s4','killer']);palette('genPalette',['gen']);palette('items',['hook','pallet','window','wall','totem','gate','hatch','chest']);
 for(const col of ['#ec414d','#f69a36','#e4bc26','#27ac66','#15a8be','#327cf0','#a262e2','#f065a4','#ffffff','#181b22']){const b=document.createElement('button');b.className='swatch'+(col===color?' active':'');b.style.background=col;b.title=col;b.setAttribute('aria-label','描画色 '+col);b.onclick=()=>{color=col;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('colors').append(b)}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset.tool));
@@ -1645,7 +1654,7 @@ $('endUse').onclick=()=>{
  if(!confirm('未保存の変更とこの画面の操作履歴を消して初期画面に戻ります。保存済みの作戦は残ります。共同編集ルームの盤面は他の参加者に残ります。終了しますか？'))return;
  imageJob++;resetVault();if(room)$('roomLeave').click();location.replace('/');
 };
-$('export').onclick=()=>{if(scene.background&&!bg){status('写真を読み込み中です。');return}if(coalPhotoActive()&&mapPhotoSpec()?.src&&!(getCoalPhoto()?.complete&&getCoalPhoto()?.naturalWidth)){status('写真マップの読み込み完了後にPNG出力してください。');return}if(genList().length&&!(generatorImage().complete&&generatorImage().naturalWidth)){status('発電機アイコンの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!(coalPhotoActive()&&mapPhotoSpec()?.src)&&ref.src&&(!im?.complete||!im.naturalWidth)){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(referenceMaps.saloon2f.src&&(!floor?.complete||!floor.naturalWidth)){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
+$('export').onclick=()=>{if(scene.background&&!bg){status('写真を読み込み中です。');return}if(coalPhotoActive()&&mapPhotoSpec()?.src&&!(getCoalPhoto()?.complete&&getCoalPhoto()?.naturalWidth)){status('写真マップの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>Object.hasOwn(itemShapes,o.type)&&!(mapItemImage(o.type).complete&&mapItemImage(o.type).naturalWidth))){status('マップアイテムの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!(coalPhotoActive()&&mapPhotoSpec()?.src)&&ref.src&&(!im?.complete||!im.naturalWidth)){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(referenceMaps.saloon2f.src&&(!floor?.complete||!floor.naturalWidth)){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
 // The supplied sheets are the source of truth; icon positions follow their original row-major order.
 const emptyBuild=()=>Array.from({length:4},()=>Array(4).fill(null));
 let perkSlot=null,perkSignature='',perkTrigger=null;
