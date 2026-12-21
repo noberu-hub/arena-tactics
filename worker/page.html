@@ -289,10 +289,20 @@ header button,header select{padding:8px 11px}
 #planControls{border:0;padding:0;margin:0;min-width:0}#planDialog [hidden],#photoRemove[hidden]{display:none!important}
 #photoZone button,#endUse{width:100%}#photoZone small{display:block;font-size:11px;color:#bfccdf;line-height:1.6;margin:5px 0}
 .photo-over{outline:3px dashed #75c7ff;outline-offset:-4px}#gateSwitch,#endUse{margin-top:10px}#gateSwitch{color:#9cd6ff}#planGate .plan-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.leftbar .marker{touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none}
+.leftbar .marker:active{cursor:grabbing}
+.gen-source{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.leftbar .gen-source h2{margin:0}
+#genPalette .marker{display:grid;place-items:center;min-height:40px;width:42px;padding:2px}
+#genPalette svg,.palette-preview svg{width:35px;height:35px;pointer-events:none}
+#items{grid-template-columns:repeat(4,minmax(0,1fr))}
+.palette-preview{pointer-events:none;position:fixed;top:0;left:0;display:grid;place-items:center;width:42px;height:42px;z-index:500;filter:drop-shadow(0 2px 3px #000b)}
+.palette-preview .survivor-portrait,.palette-preview .killer-portrait{width:40px;height:40px}
+#board.drop-ready{outline:2px solid #8cdac1;outline-offset:-2px}
 </style></head><body>
 <header><div><h1>Arena TACTICS</h1><small>Dead by Daylight 非公式作戦盤</small></div><div class="match-selects"><select id="killerSelect" aria-label="対戦キラー"><option value="">キラーを選択</option><option value="Nurse">ナース</option><option value="Blight">ブライト</option><option value="Hillbilly">ヒルビリー</option><option value="Dark-Lord">ドラキュラ（ダークロード）</option><option value="Ghoul">グール</option><option value="Spirit">スピリット</option><option value="Oni">鬼</option><option value="Mastermind">ウェスカー（マスターマインド）</option><option value="Nightmare">ナイトメア</option><option value="Clown">クラウン</option><option value="Demogorgon">デモゴルゴン</option><option value="Cenobite">セノバイト</option><option value="Unknown">アンノウン</option><option value="Doctor">ドクター</option><option value="Wraith">レイス</option></select><select id="map" aria-label="マップ"><option value="coal">コールタワー（時計回り90°）</option><option value="suffocation">サファケーション・ピット</option><option value="bloodlodge">ブラッドロッジ</option><option value="azarov">アザロフの休憩所</option><option value="wreckers">レッカーズヤード</option><option value="wretched">レッチドショップ</option><option value="ormond">オーモンド湖採掘場</option><option value="desert">死の砂漠（180°回転）</option><option value="saloon180">死んだ犬の酒場（1階・2階）</option><option value="blank">空白マップ</option></select><select id="coalView" aria-label="マップの表示形式" title="自分の画面だけ表示形式を切り替え"><option value="diagram">概略図</option><option value="photo">写真マップ</option></select></div><div class="spacer"></div><button id="roomButton">共同編集</button><button id="save">作戦保存</button><button id="load">読込</button><button id="export" class="primary">PNG出力</button></header>
 <div class="toolbar"><button data-tool="select" class="active">↖ 選択・移動</button><button data-tool="pen">✎ ペン</button><button data-tool="arrow">➚ 矢印</button><button data-tool="erase">消しゴム</button><div class="sep"></div><div class="swatches" id="colors" aria-label="描画色"></div><select id="width" aria-label="線の太さ"><option value="3">細</option><option value="5" selected>中</option><option value="9">太</option></select><div class="sep"></div><button id="undo" title="Ctrl+Z">↶ 戻す</button><button id="redo" title="Ctrl+Y">↷ やり直す</button><button id="del" title="選択したアイコンを削除（Deleteキー）">選択した駒を削除</button><button id="clear">全消去</button></div>
-<div class="layout"><aside class="leftbar" aria-label="配置アイコン"><h2>プレイヤー</h2><div class="palette" id="players"></div><section class="gen-panel" aria-label="発電機管理"><div class="gen-count"><h2>発電機の設置数</h2><div class="gen-controls"><button id="genMinus" aria-label="発電機を1台減らす">−</button><input id="genCount" type="number" min="0" max="30" step="1" aria-label="発電機の台数"><button id="genPlus" aria-label="発電機を1台増やす">＋</button><button id="genSeven">7台</button></div><div class="gen-summary" id="genSummary" aria-live="polite"></div></div><div><div class="gen-edit-top"><div class="gen-heading"><h2>修理進捗</h2><button id="genMeterToggle" type="button" aria-pressed="false" aria-label="マップ上の発電機メーター表示" title="マップ上の発電機メーター表示を切り替え">OFF</button></div><select id="genSelect" aria-label="編集する発電機"></select></div><div class="gen-progress-row"><input type="range" id="genProgress" min="0" max="100" step="1" aria-label="修理進捗（パーセント）"><output id="genPercent" for="genProgress">—</output></div><div class="gen-shortcuts"><button data-progress="0">0%</button><button data-progress="25">25%</button><button data-progress="50">50%</button><button data-progress="75">75%</button><button data-progress="99">99%</button><button data-progress="100">100%</button></div></div></section><h2>マップアイテム</h2><div class="palette" id="items"></div><div id="photoZone"><h2>カスタムマップ</h2><button id="import">写真を選ぶ</button><input class="file" id="image" type="file" accept="image/*"><small>画像を Ctrl + V で貼り付け<br>または盤面にドロップ</small><button id="photoRemove" hidden>背景写真を外す</button></div><button id="endUse">利用終了</button><div class="selectedInfo" id="info">アイコンを選んでマップをクリック → そのままドラッグで移動できます。</div></aside><main class="work"><div class="board-help"><span>中央ドラッグで移動</span><span>修理進捗をONにすると外周で調整</span><span>右上の▽で状態・左下の▽でフック</span><span>右クリックで削除</span><span>Ctrl+Zで元に戻す</span><strong id="selectionLabel">選択なし</strong></div><div class="mapstage"><div class="mapframe"><canvas id="board" width="900" height="740" tabindex="0" aria-label="DBD作戦盤。中央ドラッグで駒の移動、修理進捗をONにして発電機の外周で進捗調整、右クリックまたはDeleteで削除"></canvas><div id="survivorLayer" class="survivor-layer" aria-label="配置済みサバイバーの状態"></div><div id="presenceLayer" class="presence-layer" aria-hidden="true"></div></div></div><div class="legend" id="coalLegend"><span><i style="background:#9a83be"></i>固有建築</span><span><i style="background:#c17d9f"></i>小屋</span><span><i style="background:#4b8bc1"></i>ランダムエリア</span><span><i style="background:#4a9d70"></i>ジャングル</span><span><i style="background:#73d7bb"></i>発電機</span></div></main><aside class="rightbar" aria-label="パーク管理"><section class="perk-panel" aria-label="サバイバーのパーク"><h2>サバイバーのパーク</h2><div id="killerMapInfo" class="perk-map-info"></div><div id="killerLoadout" class="killer-loadout"></div><div class="perk-rule" id="perkRule"></div><div id="perkTeam" class="perk-team"></div><p class="perk-note">＋で選択・変更／右クリックで解除／アイコンにカーソルを合わせると効果を表示</p><div id="perkSideDetail" class="perk-side-detail" aria-live="polite">パークの効果がここに表示されます。</div></section><div class="status-panel"><div class="status" id="status">コールタワー：発電機7台を仮配置しました。ドラッグで位置を調整できます。</div></div><details class="help-details"><summary>操作・マップについて</summary><div class="note">配置：左のアイコンを選んでマップをクリック（Shiftで連続配置） ／ 移動：アイコンを左ドラッグ ／ 削除：アイコンを右クリック、または選択してDeleteキー。ペン・矢印・消しゴムは上のツールから選択。<br>発電機はクリックして選択するか、左側の一覧から選んで修理進捗を変更できます。台数を減らすと最後に追加した発電機から削除します。<br>追加マップは提供された参考図です。初期発電機位置は練習用の仮配置です。実際の生成位置や向きは異なります。マップ上のサバイバーの横にある小さな欄で、健康状態・フック段階・フックゲージ進捗を編集できます。マップ切替後も状態は保持されます。作戦保存はこのブラウザ内の1枠です。</div></details></aside></div>
+<div class="layout"><aside class="leftbar" aria-label="配置アイコン"><h2>プレイヤー</h2><div class="palette" id="players"></div><section class="gen-panel" aria-label="発電機管理"><div class="gen-count"><div class="gen-source"><div id="genPalette"></div><h2>発電機の設置数</h2></div><div class="gen-controls"><button id="genMinus" aria-label="発電機を1台減らす">−</button><input id="genCount" type="number" min="0" max="30" step="1" aria-label="発電機の台数"><button id="genPlus" aria-label="発電機を1台増やす">＋</button><button id="genSeven">7台</button></div><div class="gen-summary" id="genSummary" aria-live="polite"></div></div><div><div class="gen-edit-top"><div class="gen-heading"><h2>修理進捗</h2><button id="genMeterToggle" type="button" aria-pressed="false" aria-label="マップ上の発電機メーター表示" title="マップ上の発電機メーター表示を切り替え">OFF</button></div><select id="genSelect" aria-label="編集する発電機"></select></div><div class="gen-progress-row"><input type="range" id="genProgress" min="0" max="100" step="1" aria-label="修理進捗（パーセント）"><output id="genPercent" for="genProgress">—</output></div><div class="gen-shortcuts"><button data-progress="0">0%</button><button data-progress="25">25%</button><button data-progress="50">50%</button><button data-progress="75">75%</button><button data-progress="99">99%</button><button data-progress="100">100%</button></div></div></section><h2>マップアイテム</h2><div class="palette" id="items"></div><div id="photoZone"><h2>カスタムマップ</h2><button id="import">写真を選ぶ</button><input class="file" id="image" type="file" accept="image/*"><small>画像を Ctrl + V で貼り付け<br>または盤面にドロップ</small><button id="photoRemove" hidden>背景写真を外す</button></div><button id="endUse">利用終了</button><div class="selectedInfo" id="info">アイコンをマップにドラッグして配置。クリックで選んで配置もできます。</div></aside><main class="work"><div class="board-help"><span>中央ドラッグで移動</span><span>修理進捗をONにすると外周で調整</span><span>右上の▽で状態・左下の▽でフック</span><span>右クリックで削除</span><span>Ctrl+Zで元に戻す</span><strong id="selectionLabel">選択なし</strong></div><div class="mapstage"><div class="mapframe"><canvas id="board" width="900" height="740" tabindex="0" aria-label="DBD作戦盤。中央ドラッグで駒の移動、修理進捗をONにして発電機の外周で進捗調整、右クリックまたはDeleteで削除"></canvas><div id="survivorLayer" class="survivor-layer" aria-label="配置済みサバイバーの状態"></div><div id="presenceLayer" class="presence-layer" aria-hidden="true"></div></div></div><div class="legend" id="coalLegend"><span><i style="background:#9a83be"></i>固有建築</span><span><i style="background:#c17d9f"></i>小屋</span><span><i style="background:#4b8bc1"></i>ランダムエリア</span><span><i style="background:#4a9d70"></i>ジャングル</span><span><i style="background:#73d7bb"></i>発電機</span></div></main><aside class="rightbar" aria-label="パーク管理"><section class="perk-panel" aria-label="サバイバーのパーク"><h2>サバイバーのパーク</h2><div id="killerMapInfo" class="perk-map-info"></div><div id="killerLoadout" class="killer-loadout"></div><div class="perk-rule" id="perkRule"></div><div id="perkTeam" class="perk-team"></div><p class="perk-note">＋で選択・変更／右クリックで解除／アイコンにカーソルを合わせると効果を表示</p><div id="perkSideDetail" class="perk-side-detail" aria-live="polite">パークの効果がここに表示されます。</div></section><div class="status-panel"><div class="status" id="status">コールタワー：発電機7台を仮配置しました。ドラッグで位置を調整できます。</div></div><details class="help-details"><summary>操作・マップについて</summary><div class="note">配置：左のアイコンを選んでマップをクリック（Shiftで連続配置） ／ 移動：アイコンを左ドラッグ ／ 削除：アイコンを右クリック、または選択してDeleteキー。ペン・矢印・消しゴムは上のツールから選択。<br>発電機はクリックして選択するか、左側の一覧から選んで修理進捗を変更できます。台数を減らすと最後に追加した発電機から削除します。<br>追加マップは提供された参考図です。初期発電機位置は練習用の仮配置です。実際の生成位置や向きは異なります。マップ上のサバイバーの横にある小さな欄で、健康状態・フック段階・フックゲージ進捗を編集できます。マップ切替後も状態は保持されます。作戦保存はこのブラウザ内の1枠です。</div></details></aside></div>
 <dialog id="planDialog" class="plan-dialog" aria-labelledby="planTitle">
 <div class="plan-heading"><h2 id="planTitle">作戦の保存・読込</h2><button id="planClose" type="button">閉じる</button></div>
 <fieldset id="planControls"><div id="planGate"><p id="gateHelp"></p>
@@ -1200,8 +1210,58 @@ function generatorImage(){
  if(!genIconImage){const im=new Image();genIconImage=im;im.onload=()=>draw();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(itemArt('gen'))}
  return genIconImage;
 }
-function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';if(survivorKeys.includes(key)){b.append(survivorArt(key));b.title=d[0]}else if(itemShapes[key]){b.innerHTML=itemArt(key);b.title=d[0]}else b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
-palette('players',['s1','s2','s3','s4','killer']);palette('items',['gen','hook','pallet','window','wall','totem','gate','hatch','chest']);
+let paletteDrag=null;
+function cancelPaletteDrag(){
+ const d=paletteDrag;if(!d)return;
+ paletteDrag=null;d.ghost?.remove();c.classList.remove('drop-ready');
+ if(d.button.hasPointerCapture?.(d.id))d.button.releasePointerCapture(d.id);
+}
+window.addEventListener('blur',cancelPaletteDrag);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelPaletteDrag()});
+function insideBoard(e){
+ const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ return x>=0&&y>=0&&x<r.width&&y<r.height;
+}
+function enablePaletteDrag(button,key){
+ let blockClick=false;
+ button.addEventListener('dragstart',e=>e.preventDefault());
+ button.addEventListener('click',e=>{
+  if(blockClick&&e.detail){e.preventDefault();e.stopImmediatePropagation()}
+  blockClick=false;
+ },true);
+ button.addEventListener('pointerdown',e=>{
+  if(e.button!==0||e.isPrimary===false||paletteDrag||drag||draft||genDial||coalClockDrag)return;
+  blockClick=false;closeHealthMenu();
+  button.setPointerCapture(e.pointerId);
+  paletteDrag={button,id:e.pointerId,x:e.clientX,y:e.clientY,map:scene.map,background:scene.background};
+ });
+ function current(e){return paletteDrag?.button===button&&paletteDrag.id===e.pointerId}
+ button.addEventListener('pointermove',e=>{
+  if(!current(e))return;
+  const d=paletteDrag;
+  if(!d.ghost){
+   if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;
+   blockClick=true;
+   d.ghost=document.createElement('div');d.ghost.className='palette-preview';
+   d.ghost.setAttribute('aria-hidden','true');
+   d.ghost.append(button.firstElementChild.cloneNode(true));document.body.append(d.ghost);
+  }
+  const over=insideBoard(e);c.classList.toggle('drop-ready',over);
+  d.ghost.style.transform='translate3d('+(e.clientX-21)+'px,'+(e.clientY-21)+'px,0)';
+  d.ghost.style.opacity=over?'1':'.72';
+ });
+ button.addEventListener('pointerup',e=>{
+  if(!current(e))return;
+  const d=paletteDrag, moved=!!d.ghost||Math.hypot(e.clientX-d.x,e.clientY-d.y)>=5;
+  cancelPaletteDrag();if(!moved)return;
+  blockClick=true;
+  if(!insideBoard(e)||d.map!==scene.map||d.background!==scene.background||drag||draft||genDial||coalClockDrag)return;
+  c.focus({preventScroll:true});placeObject(key,point(e),{shiftKey:false});
+ });
+ for(const name of ['pointercancel','lostpointercapture'])button.addEventListener(name,e=>{if(current(e)){blockClick=true;cancelPaletteDrag()}});
+}
+function palette(id,keys){for(const key of keys){const d=defs[key],b=document.createElement('button');b.className='marker';if(survivorKeys.includes(key)){b.append(survivorArt(key));b.title=d[0]}else if(itemShapes[key]){b.innerHTML=itemArt(key);b.title=d[0]}else b.innerHTML=`<span class="symbol" style="color:${d[1]}">${d[2]}</span>${d[0]}`;b.setAttribute("aria-label",d[0]+"を配置");enablePaletteDrag(b,key);b.onclick=()=>{mode('place');place=key;b.classList.add('active');$('info').textContent=d[0]+'：マップ上をクリックして配置。配置後すぐ移動できます。Shiftで連続配置。';status(d[0]+'を配置できます。')};$(id).append(b)}}
+palette('players',['s1','s2','s3','s4','killer']);palette('genPalette',['gen']);palette('items',['hook','pallet','window','wall','totem','gate','hatch','chest']);
 for(const col of ['#ec414d','#f69a36','#e4bc26','#27ac66','#15a8be','#327cf0','#a262e2','#f065a4','#ffffff','#181b22']){const b=document.createElement('button');b.className='swatch'+(col===color?' active':'');b.style.background=col;b.title=col;b.setAttribute('aria-label','描画色 '+col);b.onclick=()=>{color=col;document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('active'));b.classList.add('active')};$('colors').append(b)}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>mode(b.dataset.tool));
 // The outer ring changes progress; dragging the centre still moves the generator.
