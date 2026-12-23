@@ -43,3 +43,28 @@ r=await request(pa,'POST',code,{...sample,cursor:{x:-50,y:20}});assert.equal(r.s
 db.prepare('UPDATE arena_presence SET updated_at=?').run(Date.now()-6000);
 r=await request(pb,'GET',code);assert.deepEqual(r.data.peers,[]);
 console.log('PASS: shared cursor, live drag, final drag sample, distinct clients, invalid coordinate rejection, room isolation, expired cursors.');
+
+const planCode='ABCDEFGHJKLMNPQRSTUVWXYZ',owner='1'.repeat(64);
+const plan=(payload,token=planCode)=>request('/api/plan',payload?'POST':'GET',token,payload);
+const create={action:'create',name:'作戦A',owner,access:'view',state:initial};
+assert.equal((await plan(create)).status,201);
+assert.equal((await plan(create)).status,409);
+assert.equal((await plan(null,'B'.repeat(24))).status,404);
+assert.equal((await request('/api/room','GET',planCode)).status,401);
+const shared=await plan();
+assert.deepEqual(shared.data,{name:'作戦A',access:'view',state:initial,revision:0});
+assert.equal((await plan({action:'update',revision:0,state:B})).status,403);
+assert.equal((await plan({action:'permission',access:'edit',owner:'3'.repeat(64)})).status,403);
+assert.equal((await plan({action:'permission',access:'edit',owner})).status,200);
+assert.equal((await plan({action:'update',revision:1,state:B})).status,200);
+assert.equal((await plan({action:'update',revision:1,state:A})).status,409);
+assert.deepEqual((await plan()).data.state,B);
+assert.equal((await plan({action:'permission',access:'view',owner})).status,200);
+assert.equal((await plan({action:'update',revision:3,state:A})).status,403);
+assert.equal((await plan({action:'revoke'})).status,403);
+assert.equal((await plan({action:'revoke',owner})).status,200);
+assert.equal((await plan()).status,404);
+assert.equal((await plan({action:'update',revision:3,state:B})).status,404);
+console.log('PASS: separate plan codes, server read-only enforcement, owner controls, stale saves and revocation.');
+
+assert.equal((await plan(create)).status,404);
