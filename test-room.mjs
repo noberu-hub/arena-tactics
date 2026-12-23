@@ -7,8 +7,8 @@ const {boardDelta,applyBoardDelta}=vm.runInNewContext(fs.readFileSync('worker/sy
 const db=new DatabaseSync(':memory:');for(const file of fs.readdirSync('drizzle').filter(x=>x.endsWith('.sql')).sort())db.exec(fs.readFileSync('drizzle/'+file,'utf8'));
 const env={DB:{prepare(sql){const stmt=db.prepare(sql);return {bind(...args){return {async first(){return stmt.get(...args)||null},async all(){return {results:stmt.all(...args)}},async run(){const result=stmt.run(...args);return {meta:{changes:Number(result.changes)}}}}}}}}};
 const initial={coalClock:{1:{x:800,y:80},2:{x:900,y:200}},map:'saloon180',background:null,coalOrientation:'cw90',objects:[{id:'s1',type:'s1',x:100,y:100},{id:'s2',type:'s2',x:200,y:100},{id:'g1',type:'gen',x:300,y:100,progress:0}],lines:[],perkKiller:'',perkBuilds:{},killerLoadouts:{},survivorStates:{s1:{health:'healthy',hooks:0,hookRemaining:0},s2:{health:'healthy',hooks:0,hookRemaining:0},s3:{health:'healthy',hooks:0,hookRemaining:0},s4:{health:'healthy',hooks:0,hookRemaining:0}}};
-async function request(path,method='GET',code='',payload){
- const r=await worker.fetch(new Request('https://arena.test'+path,{method,headers:{'content-type':'application/json',...(code?{authorization:'Bearer '+code}:{})},...(payload?{body:JSON.stringify(payload)}:{})}),env);
+async function request(path,method='GET',code='',payload,headers={}){
+ const r=await worker.fetch(new Request('https://arena.test'+path,{method,headers:{...headers,'content-type':'application/json',...(code?{authorization:'Bearer '+code}:{})},...(payload?{body:JSON.stringify(payload)}:{})}),env);
  return {status:r.status,data:await r.json()};
 }
 let r=await request('/api/rooms','POST','',{state:initial});assert.equal(r.status,201,JSON.stringify(r));const code=r.data.code;assert.match(code,/^[a-f0-9]{32}$/);
@@ -68,3 +68,21 @@ assert.equal((await plan({action:'update',revision:3,state:B})).status,404);
 console.log('PASS: separate plan codes, server read-only enforcement, owner controls, stale saves and revocation.');
 
 assert.equal((await plan(create)).status,404);
+
+const pass='ABCDEFGHJKLMNPQR',title='コールタワー 初動 #1';
+const named=(n,payload,secret=pass)=>request('/api/plan',payload?'POST':'GET',secret,payload,{'x-plan-name':encodeURIComponent(n)});
+assert.equal((await named(title,{...create,name:'wrong'})).status,400);
+assert.equal((await named(title,{...create,name:title})).status,201);
+assert.equal((await named('',null)).status,400);
+assert.equal((await named(title,null,'')).status,400);
+assert.equal((await named(title,null,'B'.repeat(16))).status,404);
+assert.equal((await named('違う作戦',null)).status,404);
+assert.equal((await named('違う作戦',{action:'revoke',owner})).status,404);
+assert.equal((await named(title,{action:'update',revision:0,state:B})).status,403);
+assert.deepEqual((await named(title,null)).data.state,initial);
+assert.equal((await named(title,{action:'permission',owner,access:'edit'})).status,200);
+assert.equal((await named(title,{action:'update',revision:1,state:B})).status,200);
+assert.deepEqual((await named(title,null)).data.state,B);
+assert.equal((await named(title,{action:'revoke',owner})).status,200);
+assert.equal((await named(title,null)).status,404);
+console.log('PASS: named shares require both inputs, cross-client read and edit, revoke, and legacy support.');
