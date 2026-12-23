@@ -186,6 +186,33 @@ console.log('PASS: generator rotary meter, 0–100 clamp, centre-drag, undo, cor
  console.log('PASS: all 8 sidebar items retain identical artwork on drop, move and PNG.');
  console.log('PASS: sidebar survivor and generator drag, unique survivor, off-board cancel, undo and click fallback.');
 }
+
+// Both languages use the same IDs, placements, saved data and room payloads.
+const originalPlan=evaluate('JSON.stringify(snapshot())');
+assert.equal(evaluate("T('作戦保存')"),'作戦保存');
+frames.length=0;
+evaluate("english=true;mapRasterCache=null;draw(false)");
+assert.equal(evaluate("T('作戦保存')"),'Save');
+assert.equal(evaluate("T('「小屋」の共有')"),'Share “小屋”');
+assert.equal(evaluate("T('発電機4')"),'Generator 4');
+assert.equal(evaluate("T('フック 1 ・ 残り 42%')").includes('42%'),true);
+assert(!frames.some(f=>/[ぁ-鿿]/.test(f.text)),JSON.stringify(frames.filter(f=>/[ぁ-鿿]/.test(f.text))));
+assert(evaluate(`(()=>{
+ const node={nodeValue:'共同編集'};
+ localizeField(node,'');if(node.nodeValue!=='Co-op')return false;
+ for(const [key,indices] of Object.entries(perkIndex)){
+  for(let i=0;i<indices.length;i++)if(!valid(perkDetails(key,i)))return false;
+ }
+ for(const [key,rule] of Object.entries(killerRules)){
+  if(!rule.index.every((_,i)=>valid(killerDetails(key,'perk',i))))return false;
+  if(!rule.addons.every((_,i)=>valid(killerDetails(key,'addon',i))))return false;
+ }
+ english=false;localizeField(node,'');mapRasterCache=null;
+ return node.nodeValue==='共同編集';
+ function valid(row){return !!row[1]&&!!row[2]&&!/[ぁ-鿿]/.test(row.join(''))}
+})()`));
+assert.equal(evaluate('JSON.stringify(snapshot())'),originalPlan);
+
 // Test crypto and user isolation with a memory stand-in for IndexedDB transactions.
 (async()=>{
  Object.assign(context,{crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder});
