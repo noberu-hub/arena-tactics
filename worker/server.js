@@ -28,12 +28,55 @@ async function body(req){
  const raw=await req.text();if(raw.length>LIMIT*2)throw Error('too large');return JSON.parse(raw);
 }
 async function getRoom(db,id){return db.prepare('SELECT revision,state FROM arena_rooms WHERE id=?').bind(id).first()}
+// Dedicated key namespace: room and presence routes cannot resolve a plan code.
+async function servePlan(req,db){
+ const code=(req.headers.get('authorization')||'').replace(/^Bearer /,'');
+ if(!/^[A-Z2-9]{24}$/.test(code))return json({error:'共有コードを確認してください。'},400);
+ const id='plan:'+await keyOf(code),missing=()=>json({error:'コードが違うか、共有が解除されています。'},404);
+ const row=await getRoom(db,id),saved=row&&JSON.parse(row.state);
+ if(row&&saved.revoked)return missing();
+ if(req.method==='GET'){
+  if(!row)return missing();
+  const {name,state,access}=saved;
+  return json({name,state,access,revision:row.revision});
+ }
+ if(req.method!=='POST')return json({error:'操作できません。'},405);
+ const {action,owner,access,name,state,revision}=await body(req);
+ const ownerHash=typeof owner==='string'&&/^[a-f0-9]{64}$/.test(owner)?await keyOf(owner):null;
+ const denied=()=>json({error:'この操作は許可されていません。'},403);
+ const conflict=()=>json({error:'別の人が更新しました。必要なら自分用に保存し、共有版を開き直してください。'},409);
+ const validAccess=['view','edit'].includes(access);
+ if(action==='create'){
+  if(!ownerHash||!validAccess||typeof name!=='string'||!name.trim()||name.length>80||!validScene(state))return json({error:'作戦名、写真サイズ、駒の数を確認してください。'},400);
+  if(row)return conflict();
+  await db.prepare('INSERT INTO arena_rooms(id,revision,state,updated_at) VALUES(?,0,?,?)').bind(id,JSON.stringify({ownerHash,name,state,access}),Date.now()).run();
+  return json({revision:0},201);
+ }
+ if(!row)return missing();
+ if(action==='update'){
+  if(saved.access!=='edit')return denied();
+  if(revision!==row.revision)return conflict();
+  if(!validScene(state))return json({error:'盤面の形式やサイズを確認してください。'},400);
+  saved.state=state;
+ }else{
+  if(!ownerHash||ownerHash!==saved.ownerHash)return denied();
+  if(action==='revoke'){
+   await db.prepare('UPDATE arena_rooms SET state=?,revision=revision+1,updated_at=? WHERE id=?').bind(JSON.stringify({revoked:true}),Date.now(),id).run();
+   return json({removed:true});
+  }
+  if(action!=='permission'||!validAccess)return denied();
+  saved.access=access;
+ }
+ const res=await db.prepare('UPDATE arena_rooms SET revision=revision+1,state=?,updated_at=? WHERE id=? AND revision=?').bind(JSON.stringify(saved),Date.now(),id,row.revision).run();
+ return res.meta?.changes===1?json({revision:row.revision+1}):conflict();
+}
 async function serve(request,env){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  if(path==='/'||/^\/join\/[a-f0-9]{32}\/?$/i.test(path))return new Response(page,{headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-cache','referrer-policy':'no-referrer','x-content-type-options':'nosniff'}});
  if(!path.startsWith('/api/'))return new Response('Not found',{status:404});
  if(request.headers.get('origin')&&request.headers.get('origin')!==url.origin)return json({error:'別サイトからの操作はできません。'},403);
  try{
+  if(path==='/api/plan')return await servePlan(request,env.DB);
   if(path==='/api/rooms'&&method==='POST'){
    const {state}=await body(request);if(!validScene(state))return json({error:'盤面の形式、画像サイズ、またはアイテム数が共有上限を超えています。'},400);
    const code=genCode(),id=await keyOf(code);
