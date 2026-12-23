@@ -215,6 +215,23 @@ assert(evaluate(`(()=>{
 })()`));
 assert.equal(evaluate('JSON.stringify(snapshot())'),originalPlan);
 
+
+// Korean labels, equipment, messages, and switches must not change the shared board.
+assert(evaluate(`(()=>{
+ const node={nodeValue:'作戦保存'};
+ korean=true;localizeField(node,'');
+ if(node.nodeValue!=='작전 저장'||T('発電機を配置')!=='발전기 배치'||T('閲覧専用  ｜  小屋')!=='보기 전용 · 小屋'||T('「小屋」の共有')!=='“小屋” 공유')return false;
+ const valid=row=>row.slice(1).every(x=>/[가-힣]/.test(x)&&!/[ぁ-鿿]/.test(x));
+ if(!perkCatalog.every((p,i)=>valid(translatedPerk(p,i))))return false;
+ for(const [key,rule] of Object.entries(killerRules)){
+  if(!rule.index.every((_,i)=>valid(killerDetails(key,'perk',i))))return false;
+  if(!rule.addons.every((_,i)=>valid(killerDetails(key,'addon',i))))return false;
+ }
+ korean=false;english=true;localizeField(node,'');if(node.nodeValue!=='Save')return false;
+ english=false;localizeField(node,'');return node.nodeValue==='作戦保存';
+})()`));
+assert.equal(evaluate('JSON.stringify(snapshot())'),originalPlan);
+
 // Test crypto and user isolation with a memory stand-in for IndexedDB transactions.
 (async()=>{
  Object.assign(context,{crypto:require('node:crypto').webcrypto,TextEncoder,TextDecoder});
