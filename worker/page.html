@@ -312,7 +312,11 @@ header button,header select{padding:8px 11px}
 #issued{margin-top:14px}#copyPair{width:100%;margin-bottom:10px;color:#94eed2}
 #pairChoice{border-left:3px solid #68c9a7;padding:6px 10px;background:#15282c;margin:8px 0 16px}
 #pairChoice p{margin-bottom:0}#sharedEntry .plan-name-row{margin:5px 0 10px}
-</style></head><body>
+#singleActions,#singleRemember,#oldPlans,#manageSingle{margin-top:12px}
+#singleRemember{font-size:14px}#singlePass,#singleCode{font-family:monospace;letter-spacing:.03em}
+#singleSummary{padding:12px;margin-bottom:12px;border:1px solid #46766c;background:#162729;border-radius:9px}
+#singlePair{width:100%}#singleInfo{color:#bce4d5}
+#issued.simple-share>:not(.plan-actions){display:none!important}</style></head><body>
 <div id="sharedBar" hidden><strong id="sharedName"></strong><span id="sharedStatus" role="status"></span><button id="pushChanges" class="primary">共有版に反映</button><button id="copyPlan">自分用に保存</button><button id="closeShared">元の盤面に戻る</button></div>
 <header id="mainHeader"><div><h1>Arena TACTICS</h1><small>Dead by Daylight 非公式作戦盤</small></div><div class="match-selects"><select id="killerSelect" aria-label="対戦キラー"><option value="">キラーを選択</option><option value="Nurse">ナース</option><option value="Blight">ブライト</option><option value="Hillbilly">ヒルビリー</option><option value="Dark-Lord">ドラキュラ（ダークロード）</option><option value="Ghoul">グール</option><option value="Spirit">スピリット</option><option value="Oni">鬼</option><option value="Mastermind">ウェスカー（マスターマインド）</option><option value="Nightmare">ナイトメア</option><option value="Clown">クラウン</option><option value="Demogorgon">デモゴルゴン</option><option value="Cenobite">セノバイト</option><option value="Unknown">アンノウン</option><option value="Doctor">ドクター</option><option value="Wraith">レイス</option></select><select id="map" aria-label="マップ"><option value="coal">コールタワー（時計回り90°）</option><option value="suffocation">サファケーション・ピット</option><option value="bloodlodge">ブラッドロッジ</option><option value="azarov">アザロフの休憩所</option><option value="wreckers">レッカーズヤード</option><option value="wretched">レッチドショップ</option><option value="ormond">オーモンド湖採掘場</option><option value="desert">死の砂漠（180°回転）</option><option value="saloon180">死んだ犬の酒場（1階・2階）</option><option value="blank">空白マップ</option></select><select id="coalView" aria-label="マップの表示形式" title="自分の画面だけ表示形式を切り替え"><option value="diagram">概略図</option><option value="photo">写真マップ</option></select></div><div class="spacer"></div><button id="roomButton">共同編集</button><button id="save">作戦保存</button><button id="load">読込</button><button id="export" class="primary">PNG出力</button></header>
 <div class="toolbar" id="toolsBar"><button data-tool="select" class="active">↖ 選択・移動</button><button data-tool="pen">✎ ペン</button><button data-tool="arrow">➚ 矢印</button><button data-tool="erase">消しゴム</button><div class="sep"></div><div class="swatches" id="colors" aria-label="描画色"></div><select id="width" aria-label="線の太さ"><option value="3">細</option><option value="5" selected>中</option><option value="9">太</option></select><div class="sep"></div><button id="undo" title="Ctrl+Z">↶ 戻す</button><button id="redo" title="Ctrl+Y">↷ やり直す</button><button id="del" title="選択したアイコンを削除（Deleteキー）">選択した駒を削除</button><button id="clear">全消去</button></div>
@@ -320,19 +324,28 @@ header button,header select{padding:8px 11px}
 <dialog id="planDialog" class="plan-dialog" aria-labelledby="planTitle">
 <div class="plan-heading"><h2 id="planTitle">作戦の保存・読込</h2><button id="planClose" type="button">閉じる</button></div>
 <fieldset id="planControls">
+<div id="recentSingle" hidden><button id="quickSingle">前回の作戦を開く</button> <button id="clearSingle">記憶を解除</button></div>
 <div id="sharedEntry" hidden>
-<strong>共有された作戦を開く</strong>
-<p>別のPCでも、次の2つで開けます。</p>
+<strong>作戦名と合言葉で開く</strong>
+<p>このブラウザでは原本を、別のPCでは共有版を開きます。</p>
 <label for="shareName">作戦名</label><div class="plan-name-row"><input id="shareName" maxlength="80" autocomplete="off" placeholder="例：コールタワー初動"></div>
 <label for="shareInput">作戦専用の合言葉</label>
 <div class="plan-name-row"><input id="shareInput" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button id="openCode" class="primary">作戦を開く</button></div>
-<p>以前の24文字の共有コードは作戦名を空欄にして使えます。</p>
+<button id="manageSingle">原本の管理・共有設定</button><p>以前の24文字の共有コードは作戦名を空欄にして使えます。</p>
 </div>
 <div id="nameArea"><label for="planName">作戦名</label><div class="plan-name-row"><input id="planName" type="text" maxlength="80" autocomplete="off" placeholder="例：ナース戦・初動"><button id="planCreate" class="primary" hidden>新規保存</button></div></div>
-<div id="pairChoice" hidden><label><input id="makePair" type="checkbox"> 別のPCでも開けるようにする</label><p>新規保存時に作戦専用の合言葉を発行します。写真を含む共有版は初めは閲覧専用です。</p></div>
+<div id="simpleFields" hidden><label for="singlePass">作戦専用の合言葉（自動生成）</label><div class="plan-name-row"><input id="singlePass" readonly><button id="singleCopy">コピー</button></div><p>再度開くには作戦名とこの合言葉が必要です。忘れると復元できません。</p></div>
+<div id="pairChoice" hidden><label><input id="makePair" type="checkbox"> 別のPCでも開けるようにする</label><p>同じ作戦名と合言葉で写真を含む共有版を開けます。最初は閲覧専用です。</p></div>
+<div id="singleRemember"><label><input id="keepSingle" type="checkbox"> 原本をこのブラウザに記憶する（自分専用のPCのみ）</label></div>
+<div id="singleActions" class="plan-actions" hidden><button id="singleSave" class="primary">作戦を保存</button></div>
+<button id="oldPlans" hidden>以前の作戦を開く</button>
+<div id="singleSummary" hidden>
+<label for="singleName">作戦名</label><div class="plan-name-row"><input readonly id="singleName"></div>
+<label for="singleCode">作戦専用の合言葉</label><div class="plan-name-row"><input readonly id="singleCode"></div>
+<button id="singlePair">作戦名と合言葉をコピー</button><p id="singleInfo"></p></div>
 <div id="planGate">
 <div id="deviceRow" hidden><button id="useDevice">この端末の保存先を開く</button> <button id="forgetDevice">記憶を解除</button></div>
-<label for="passphrase">個人用の合言葉</label>
+<label for="passphrase">以前の個人用の合言葉</label>
 <div class="plan-name-row"><input id="passphrase" type="password" maxlength="200" autocomplete="off" placeholder="8文字以上"><button id="showPass">表示</button></div>
 <div id="verifyPass" hidden>
 <div class="plan-actions"><button id="generatePass">再生成</button><button id="copyPass">合言葉をコピー</button></div>
@@ -341,10 +354,10 @@ header button,header select{padding:8px 11px}
 <label><input type="checkbox" id="rememberDevice"> このブラウザに記憶する（自分専用のPCのみ）</label>
 <p id="gateHelp"></p>
 <div class="plan-actions"><button id="quickOpen" class="primary">前回の作戦を開く</button><button id="unlock">一覧を開く</button></div>
-<button id="gateSwitch"></button>
+<button id="gateSwitch" hidden></button>
 <p>個人用の合言葉は人に教えないでください。保存先はこのブラウザ専用です。サイトデータを消すと原本と共有の管理権限を失います。</p></div>
 <div id="planPanel" hidden><button id="resumePlan" hidden>前回の作戦を開く</button> <button id="migratePlans" hidden>旧作戦を移す</button>
-<p>作戦を選んで共有できます。閉じると一覧がロックされます。</p>
+<p id="panelHelp">作戦を選んで共有できます。閉じると一覧がロックされます。</p>
 <strong id="planCount">保存済みの作戦</strong><div id="planList" class="plan-list" aria-label="保存済みの作戦"></div>
 <div class="plan-actions"><button id="planLoad" type="button" disabled>読み込む</button><button id="planOverwrite" type="button" disabled>上書き保存</button><button id="planRename" type="button" disabled>名前変更</button><button id="planDelete" type="button" disabled>削除</button></div>
 <section id="manageShare" hidden>
@@ -1579,7 +1592,9 @@ $('forgetDevice').onclick=()=>protectedAction(async current=>{
  if(current()){deviceAvailable=false;$('deviceRow').hidden=true;planMessage('記憶を解除しました。次回は合言葉が必要です。')}
 });
 function showSharing(p){
- $('manageShare').hidden=!p||!!sharedPlan;
+ $('manageShare').hidden=!p||!!sharedPlan||!!p.revoked;
+ $('pairNameRow').parentElement?.classList.toggle('simple-share',!!p?.singleCode);
+ $('singleInfo').textContent=!p?.singleCode?'':p.revoked?'共有解除済みです。再共有は新しい作戦として保存してください。':p.share?'共有中です。原本の上書きは共有版には反映されません。':'このブラウザだけに保存されています。';
  $('shareTitle').textContent=p?'「'+p.name+'」の共有':'';
  $('shareAccess').value=p?.share?.access||'view';
  const legacy=p?.share&&!p.share.name;
@@ -1589,7 +1604,7 @@ function showSharing(p){
  $('copyCode').textContent=legacy?'コードをコピー':'合言葉をコピー';
  $('shareOutput').value=p?.share?.code||'';
  $('issued').hidden=!p?.share;
- $('issueCode').textContent=p?.share?'権限を変更':'作戦専用の合言葉を発行';
+ $('issueCode').textContent=p?.share?'権限を変更':p?.singleCode?'この合言葉で共有':'作戦専用の合言葉を発行';
 }
 async function shareRequest(code,payload,name=""){
  const clean=code.toUpperCase().replace(/[\s-]/g,'');
@@ -1615,7 +1630,7 @@ function manageCode(remove=false,existing=null){
  const access=existing?'view':$('shareAccess').value;
  const run=async current=>{
   const update=async share=>{
-   const plans=v.plans.map(item=>item===p?{...p,share}:item);
+   const plans=v.plans.map(item=>item===p?{...p,share,revoked:!!item.singleCode&&!share}:item);
    await persist(v,plans,v.recent);
    if(current())renderPlans(plans);
   };
@@ -1629,7 +1644,7 @@ function manageCode(remove=false,existing=null){
    await update({...p.share,access});
   }else{
    if(!confirm('「'+p.name+'」と写真を含む保存済みの盤面を共有用に送信します。'+(access==='edit'?'作戦名と合言葉を知る人が共有版を編集できます。':'閲覧専用で発行します。')))return;
-   const share={code:randomGroups(16),name:p.name,owner:Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join(''),access};
+   const share={code:p.singleCode||randomGroups(16),name:p.name,owner:Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join(''),access};
    // Keep revocation capability encrypted locally before sending the board.
    await update(share);
    try{await shareRequest(share.code,{action:'create',owner:share.owner,access,name:p.name,state:p.state},share.name)}
@@ -1644,8 +1659,8 @@ function manageCode(remove=false,existing=null){
 }
 $('issueCode').onclick=()=>manageCode();
 $('revokeCode').onclick=()=>manageCode(true);
-function openShared(code,name=""){
- return shareAction(async current=>{
+function openShared(code,name="",existing=null){
+ const run=async current=>{
   if(room||sharedPlan)return planMessage('共同編集または共有版を閉じてから開いてください。');
   const data=await shareRequest(code,null,name);if(!current()||room||sharedPlan)return;
   const previous={state:snapshot(),history,future};
@@ -1659,9 +1674,11 @@ function openShared(code,name=""){
   $('sharedBar').hidden=false;$('pushChanges').hidden=view;
   $('mainHeader').hidden=true;$('toolsBar').inert=$('boardLayout').inert=view;
   $('planDialog').close();status('共有版を開きました。');
- });
+ };
+ if(existing)return run(existing).catch(e=>{if(existing())planMessage(e.message)});
+ return shareAction(run);
 }
-$('openCode').onclick=()=>openShared($('shareInput').value,$('shareName').value);
+$('openCode').onclick=()=>openSingle();
 $('shareInput').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('openCode').click()};
 $('ownerOpen').onclick=()=>openShared($('shareOutput').value,$('pairName').value);
 $('pushChanges').onclick=async()=>{
@@ -1737,6 +1754,9 @@ async function readVault(pass,create,device){
  return v;
 }
 function resetVault(){
+ for(const id of ['singleName','singleCode','singlePass'])$(id).value='';
+ for(const id of ['planList','planCount','planRename','panelHelp'])$(id).hidden=false;
+ $('singleInfo').textContent='';$('singleSummary').hidden=true;
  deviceAvailable=false;showSharing(null);revealPass(false);$('rememberDevice').checked=false;
  $('deviceRow').hidden=true;$('shareInput').value=$('shareName').value='';$('makePair').checked=false;$('planCreate').hidden=true;
  $('planControls').disabled=false;
@@ -1756,6 +1776,91 @@ function setGate(create){
  $('gateHelp').textContent=create?'自分専用の合言葉を8文字以上で設定してください。忘れると復元できません。':'このブラウザに保存した作戦を開きます。合言葉は他の人に教えないでください。';
  planMessage('');if(create)generatePass();else $('passphrase').focus();
 }
+function singleSecret(name,code){
+ return JSON.stringify(['arena-single-v1',name.trim().normalize('NFC'),code.replace(/[\s-]/g,'').toUpperCase()]);
+}
+function singleScreen(save){
+ $('planGate').hidden=true;$('sharedEntry').hidden=save;
+ $('nameArea').hidden=!save;$('simpleFields').hidden=!save;
+ $('pairChoice').hidden=!save||!!sharedPlan;
+ $('singleActions').hidden=!save;$('oldPlans').hidden=save;
+ $('singlePass').value=save?randomGroups(16):'';
+ $('recentSingle').hidden=true;$('keepSingle').checked=false;
+ $('singleSummary').hidden=true;$('singleRemember').hidden=false;
+ $('openCode').textContent='作戦を開く';
+ const epoch=planEpoch;
+ if(!save)record('single-device').then(d=>{if(epoch===planEpoch&&!vault&&d)$('recentSingle').hidden=false}).catch(()=>{});
+}
+function displaySingle(v,note){
+ vault=v;const p=v.plans[0];activePlanId=p.id;
+ $('planGate').hidden=$('oldPlans').hidden=$('sharedEntry').hidden=$('singleActions').hidden=true;
+ $('recentSingle').hidden=$('singleRemember').hidden=$('pairChoice').hidden=true;
+ $('singleSummary').hidden=false;$('planPanel').hidden=false;
+ $('nameArea').hidden=$('simpleFields').hidden=true;
+ $('singleName').value=p.name;$('singleCode').value=p.singleCode;
+ $('planRename').hidden=$('resumePlan').hidden=$('migratePlans').hidden=true;
+ $('planList').hidden=$('planCount').hidden=$('panelHelp').hidden=true;
+ $('planTitle').textContent='作戦の管理';
+ renderPlans(v.plans);planMessage(note);
+}
+async function keepSingle(v){
+ if($('keepSingle').checked)await record('single-device',()=>({id:v.id,key:v.key}));
+}
+function saveSingle(){
+ const name=readPlanName([]);if(!name)return;
+ const code=$('singlePass').value;
+ if(!/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/.test(code))return;
+ return protectedAction(async current=>{
+  const v=await vaultAccess(singleSecret(name,code));if(!current())return;
+  const id=crypto.randomUUID(),p={id,name,singleCode:code,state:snapshot(),updatedAt:new Date().toISOString()};
+  await persist(v,[p],id);if(!current())return;
+  await keepSingle(v);if(!current())return;
+  displaySingle(v,'このブラウザに保存しました。作戦名と合言葉を控えてください。');
+  await shareOnSave(current);
+ });
+}
+function openSingle(manage=false,remembered=false){
+ const name=$('shareName').value.trim(),code=$('shareInput').value;
+ return protectedAction(async current=>{
+  let v;
+  if(!remembered&&!/^[A-Z2-9]{16}$/.test(code.toUpperCase().replace(/[\s-]/g,''))){
+   if(!manage)return openShared(code,name,current);
+   return planMessage('作戦名と16文字の合言葉を入力してください。');
+  }
+  if(!remembered&&!name)return planMessage('作戦名を入力してください。');
+  try{
+   const device=remembered?await record('single-device'):null;
+   if(remembered&&!device)throw Error('locked');
+   v=await readVault(singleSecret(name,code),false,device);
+   if(v.plans.length!==1||!v.plans[0].singleCode)throw Error('locked');
+  }catch(e){
+   if(!current())return;
+   if(manage||remembered)return planMessage('このブラウザに原本が見つかりません。');
+   return openShared(code,name,current);
+  }
+  if(!current())return;
+  await keepSingle(v);if(!current())return;
+  if(manage)return displaySingle(v,'このブラウザに保存した原本です。');
+  return loadPrivate(v,v.recent,current);
+ });
+}
+$('singleSave').onclick=saveSingle;
+$('singleCopy').onclick=()=>copyField('singlePass');
+$('manageSingle').onclick=()=>openSingle(true);
+$('quickSingle').onclick=()=>openSingle(false,true);
+$('clearSingle').onclick=()=>protectedAction(async current=>{
+ await record('single-device',()=>null);if(current()){$('recentSingle').hidden=true;planMessage('記憶を解除しました。')}
+});
+$('singlePair').onclick=async()=>{
+ const epoch=planEpoch;
+ try{await navigator.clipboard.writeText('作戦名：'+$('singleName').value+'\n合言葉：'+$('singleCode').value);
+ if(epoch===planEpoch)planMessage('作戦名と合言葉をコピーしました。')}
+ catch{if(epoch===planEpoch)planMessage('作戦名と合言葉を手動でコピーしてください。')}
+};
+$('oldPlans').onclick=()=>{
+ $('planGate').hidden=false;$('sharedEntry').hidden=$('recentSingle').hidden=$('singleRemember').hidden=$('oldPlans').hidden=true;
+ $('planTitle').textContent='以前の作戦を開く';$('passphrase').focus();planMessage('');
+};
 function openPlans(save){
  resetVault();saveIntent=save;planTrigger=save?$('save'):$('load');
  $('planTitle').textContent=sharedPlan?'自分用にコピー保存':save?'作戦保存':'作戦の読込';
@@ -1763,7 +1868,7 @@ function openPlans(save){
  const epoch=planEpoch;
  $('useDevice').textContent=save?'記憶した保存先で保存・一覧':'記憶した前回の作戦を開く';
  record('device').then(d=>{if(epoch===planEpoch&&!vault){deviceAvailable=!!d;$('deviceRow').hidden=creatingVault||!d}}).catch(()=>{});
- if(save)$('planName').focus();else if(!room)$('shareName').focus();
+ singleScreen(save);if(save)$('planName').focus();else $('shareName').focus();
 }
 async function protectedAction(fn){
  if(planBusy)return;
@@ -1802,7 +1907,7 @@ async function migratePrivate(v,current){
 function planMapName(state){return state.background?'写真マップ':state.map==='coal'?'コールタワー':state.map==='blank'?'空白マップ':state.map==='saloon'?'旧・死んだ犬の酒場':referenceMaps[state.map]?.name||state.map}
 function renderPlans(plans){
  showSharing(plans.find(p=>p.id===activePlanId));$('planLoad').hidden=!!sharedPlan;
- $('resumePlan').hidden=!!sharedPlan||!vault?.recent;$('migratePlans').hidden=!hasLegacy();
+ $('resumePlan').hidden=!!sharedPlan||!!plans[0]?.singleCode||!vault?.recent;$('migratePlans').hidden=!!plans[0]?.singleCode||!hasLegacy();
  const list=$('planList');list.replaceChildren();
  $('planCount').textContent='保存済みの作戦（'+plans.length+'件）';
  if(!plans.some(p=>p.id===activePlanId))activePlanId=null;
@@ -1840,11 +1945,13 @@ function changePlan(action){
  return protectedAction(async current=>{
   const old=v.plans.find(p=>p.id===activePlanId);
   if(action==='load')return loadPrivate(v,activePlanId,current);
+  if(v.plans[0]?.singleCode&&['create','rename','migrate'].includes(action))return;
   if(action==='migrate')return migratePrivate(v,current);
   if(!old&&action!=='create')return;
   let plans=v.plans,recent=v.recent,id=activePlanId;
   const updatedAt=new Date().toISOString();
   if(old?.share?.name&&action==='rename')return planMessage('作戦名を変更する前に共有を解除してください。');
+  if(old?.singleCode&&action==='rename')return;
   if(old?.share&&action==='delete')return planMessage('先に共有を解除してください。');
   if(action==='delete'){
    if(!confirm('「'+old.name+'」を削除しますか？ 元には戻せません。'))return;
@@ -1858,6 +1965,11 @@ function changePlan(action){
    else{recent=id=crypto.randomUUID();plans=[{id,name,updatedAt,state:snapshot()},...plans]}
   }
   await persist(v,plans,recent);if(!current())return;
+  if(action==='delete'&&old.singleCode){
+   await record('single-device',d=>d?.id===v.id?null:d??null);
+   if(current()){$('planDialog').close();status('原本を削除しました。')}
+   return;
+  }
   activePlanId=id;$('planName').value=plans.find(p=>p.id===id)?.name||'';
   renderPlans(plans);planMessage(action==='delete'?'削除しました。':'このブラウザに暗号化して保存しました。');
   if(action==='create')await shareOnSave(current);
@@ -1870,13 +1982,13 @@ $('unlock').onclick=()=>unlockPlans();$('quickOpen').onclick=()=>unlockPlans(tru
 $('resumePlan').onclick=()=>{if(vault){activePlanId=vault.recent;changePlan('load')}};
 $('gateSwitch').onclick=()=>setGate(!creatingVault);
 for(const id of ['passphrase','passAgain'])$(id).onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(creatingVault&&id==='passphrase')$('passAgain').focus();else unlockPlans(!saveIntent&&!creatingVault)}};
-$('planName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(vault)changePlan('create');else $('passphrase').focus()}};
+$('planName').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(!$('singleActions').hidden)saveSingle();else if(vault)changePlan('create');else $('passphrase').focus()}};
 for(const [id,action] of [['planCreate','create'],['planLoad','load'],['planOverwrite','overwrite'],['planRename','rename'],['planDelete','delete'],['migratePlans','migrate']])$(id).onclick=()=>changePlan(action);
 window.addEventListener('pagehide',()=>{if($('planDialog').open)$('planDialog').close();resetVault()});
 $('endUse').onclick=()=>{
  if(!confirm('未保存の変更とこの画面の操作履歴を消して初期画面に戻ります。保存済みの作戦は残ります。共同編集ルームの盤面は他の参加者に残ります。終了しますか？'))return;
  imageJob++;resetVault();if(room)$('roomLeave').click();
- record('device',()=>null).catch(()=>alert('ブラウザの記憶を解除できませんでした。共用PCでは設定をご確認ください。')).finally(()=>location.replace('/'));
+ Promise.all([record('device',()=>null),record('single-device',()=>null)]).catch(()=>alert('ブラウザの記憶を解除できませんでした。共用PCでは設定をご確認ください。')).finally(()=>location.replace('/'));
 };
 $('export').onclick=()=>{if(scene.background&&!bg){status('写真を読み込み中です。');return}if(coalPhotoActive()&&mapPhotoSpec()?.src&&!(getCoalPhoto()?.complete&&getCoalPhoto()?.naturalWidth)){status('写真マップの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>Object.hasOwn(itemShapes,o.type)&&!(mapItemImage(o.type).complete&&mapItemImage(o.type).naturalWidth))){status('マップアイテムの読み込み完了後にPNG出力してください。');return}if(scene.objects.some(o=>survivorPortraits[o.type]?.src&&!(survivorImage(o.type)?.complete&&survivorImage(o.type)?.naturalWidth))){status('サバイバー画像の読み込み完了後にPNG出力してください。');return}const ref=currentReference();if(ref){const im=referenceImage(scene.map);if(!(coalPhotoActive()&&mapPhotoSpec()?.src)&&ref.src&&(!im?.complete||!im.naturalWidth)){status('マップの読み込みが完了してからPNG出力してください。');return}if(scene.map==='saloon180'){const floor=referenceImage('saloon2f');if(referenceMaps.saloon2f.src&&(!floor?.complete||!floor.naturalWidth)){status('2階の読み込みが完了してからPNG出力してください。');return}}}draw(false);const out=canvasWithPerks();if(!out){draw();status('パーク画像の読み込み完了後にPNG出力してください。');return}out.toBlob(blob=>{draw();if(!blob){status('PNG出力に失敗しました。');return}const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='Arena_TACTICS_'+new Date().toISOString().slice(0,10)+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status('PNGを書き出しました。')},'image/png')};
 // The supplied sheets are the source of truth; icon positions follow their original row-major order.
