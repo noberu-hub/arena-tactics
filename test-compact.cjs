@@ -195,6 +195,8 @@ evaluate("english=true;mapRasterCache=null;draw(false)");
 assert.equal(evaluate("T('作戦保存')"),'Save');
 assert.equal(evaluate("T('「小屋」の共有')"),'Share “小屋”');
 assert.equal(evaluate("T('発電機4')"),'Generator 4');
+assert.equal(evaluate("T('発電機を配置')"),'Generator: place');
+assert.equal(evaluate("T('発電機を7台に設定しました。配置は変更できます。')"),'Generators: 7. Drag to reposition.');
 assert.equal(evaluate("T('フック 1 ・ 残り 42%')").includes('42%'),true);
 assert(!frames.some(f=>/[ぁ-鿿]/.test(f.text)),JSON.stringify(frames.filter(f=>/[ぁ-鿿]/.test(f.text))));
 assert(evaluate(`(()=>{
