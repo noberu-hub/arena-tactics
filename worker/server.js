@@ -31,10 +31,17 @@ async function getRoom(db,id){return db.prepare('SELECT revision,state FROM aren
 // Dedicated key namespace: room and presence routes cannot resolve a plan code.
 async function servePlan(req,db){
  const code=(req.headers.get('authorization')||'').replace(/^Bearer /,'');
- if(!/^[A-Z2-9]{24}$/.test(code))return json({error:'共有コードを確認してください。'},400);
- const id='plan:'+await keyOf(code),missing=()=>json({error:'コードが違うか、共有が解除されています。'},404);
+ const paired=/^[A-Z2-9]{16}$/.test(code);
+ if(!paired&&!/^[A-Z2-9]{24}$/.test(code))return json({error:'共有用の合言葉を確認してください。'},400);
+ let title='';
+ if(paired){
+  try{title=decodeURIComponent(req.headers.get('x-plan-name')||'').trim().normalize('NFC')}catch{}
+  if(!title||title.length>80)return json({error:'作戦名を入力してください。'},400);
+ }
+ const id=(paired?'named:':'plan:')+await keyOf(code);
+ const missing=()=>json({error:'作戦名・合言葉が違うか、共有が解除されています。'},404);
  const row=await getRoom(db,id),saved=row&&JSON.parse(row.state);
- if(row&&saved.revoked)return missing();
+ if(row&&(saved.revoked||paired&&saved.name.trim().normalize('NFC')!==title))return missing();
  if(req.method==='GET'){
   if(!row)return missing();
   const {name,state,access}=saved;
@@ -47,7 +54,7 @@ async function servePlan(req,db){
  const conflict=()=>json({error:'別の人が更新しました。必要なら自分用に保存し、共有版を開き直してください。'},409);
  const validAccess=['view','edit'].includes(access);
  if(action==='create'){
-  if(!ownerHash||!validAccess||typeof name!=='string'||!name.trim()||name.length>80||!validScene(state))return json({error:'作戦名、写真サイズ、駒の数を確認してください。'},400);
+  if(!ownerHash||!validAccess||typeof name!=='string'||paired&&name.trim().normalize('NFC')!==title||!name.trim()||name.length>80||!validScene(state))return json({error:'作戦名、写真サイズ、駒の数を確認してください。'},400);
   if(row)return conflict();
   await db.prepare('INSERT INTO arena_rooms(id,revision,state,updated_at) VALUES(?,0,?,?)').bind(id,JSON.stringify({ownerHash,name,state,access}),Date.now()).run();
   return json({revision:0},201);
